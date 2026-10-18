@@ -20,6 +20,19 @@ const CAPABILITIES: Capability[] = [
   { label: "AI Marketing Automation", href: "/services/ai-marketing-automation", icon: Cpu },
 ];
 
+const CLIENT_LOGOS = [
+  { name: "Zero 2 Commune", src: "/assets/clients/1.png" },
+  { name: "ISKCON Bhuvaikuntha", src: "/assets/clients/2.png" },
+  { name: "Casa Hermosa Studio", src: "/assets/clients/3.png" },
+  { name: "Artist RB", src: "/assets/clients/4.png" },
+  { name: "Dataguru Research Partners", src: "/assets/clients/5.png" },
+  { name: "DPS Group", src: "/assets/clients/6.png" },
+  { name: "Yashwant Astro Vastu", src: "/assets/clients/7.png" },
+  { name: "Roborbit Technologies", src: "/assets/clients/8.png" },
+  { name: "SaveIN", src: "/assets/clients/9.png" },
+  { name: "Satav Patil Paper Industries", src: "/assets/clients/10.png" },
+];
+
 export default function TrustCapabilityStrip() {
   return (
     <section className="relative bg-[#000000] py-16 md:py-20 border-t border-dashed border-gray-800/80 px-4 sm:px-6 lg:px-8 w-full overflow-hidden">
@@ -82,12 +95,17 @@ export default function TrustCapabilityStrip() {
             >
               {/* Duplicate logos for seamless loop */}
               {[...Array(2)].map((_, loopIndex) => (
-                <React.Fragment key={loopIndex}>
-                  {[...Array(10)].map((_, i) => (
+                <div
+                  key={loopIndex}
+                  className="flex items-center gap-8 md:gap-16 pr-8 md:pr-16"
+                  aria-hidden={loopIndex === 1 ? "true" : undefined}
+                >
+                  {CLIENT_LOGOS.map((client, i) => (
                     <img
                       key={`${loopIndex}-${i}`}
-                      src={`/assets/clients/${i + 1}.png`}
-                      alt={`Client ${i + 1}`}
+                      src={client.src}
+                      alt={loopIndex === 0 ? `${client.name} logo` : ""}
+                      loading="lazy"
                       className="
                         h-8 sm:h-12 md:h-14 lg:h-16
                         w-auto
@@ -99,7 +117,7 @@ export default function TrustCapabilityStrip() {
                       "
                     />
                   ))}
-                </React.Fragment>
+                </div>
               ))}
             </motion.div>
           </div>

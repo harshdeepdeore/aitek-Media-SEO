@@ -20,12 +20,12 @@ const servicesItems: NavItem[] = [
 ];
 
 const industriesItems: NavItem[] = [
-  { label: "SaaS", href: "/services/technology-saas" },
-  { label: "Ecommerce", href: "/services/web-development" },
-  { label: "Fintech", href: "/services/technology-saas" },
-  { label: "Technology", href: "/services/technology-saas" },
-  { label: "Professional Services", href: "/services/marketing" },
-  { label: "Local Businesses", href: "/services/marketing" },
+  { label: "SaaS", href: "/#industries" },
+  { label: "Ecommerce", href: "/#industries" },
+  { label: "Fintech", href: "/#industries" },
+  { label: "Technology", href: "/#industries" },
+  { label: "Professional Services", href: "/#industries" },
+  { label: "Local Businesses", href: "/#industries" },
 ];
 
 const resourcesItems: NavItem[] = [

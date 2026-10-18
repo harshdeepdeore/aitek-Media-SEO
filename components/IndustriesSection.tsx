@@ -27,8 +27,8 @@ const INDUSTRIES: IndustryCard[] = [
     title: "SAAS",
     description:
       "SEO, AI Search, demand generation, paid acquisition and conversion.",
-    ctaLabel: "Explore SaaS Marketing →",
-    href: "/services/technology-saas",
+    ctaLabel: "Inquire for SaaS Growth →",
+    href: "/contact",
     icon: Cloud,
   },
   {
@@ -36,7 +36,7 @@ const INDUSTRIES: IndustryCard[] = [
     title: "ECOMMERCE",
     description:
       "Organic visibility, paid growth, product content, creative and conversion.",
-    ctaLabel: "Explore Ecommerce Marketing →",
+    ctaLabel: "Inquire for Ecommerce Growth →",
     href: "/contact",
     icon: ShoppingBag,
   },
@@ -45,7 +45,7 @@ const INDUSTRIES: IndustryCard[] = [
     title: "FINTECH",
     description:
       "Search visibility, authority, acquisition and digital experiences for complex products.",
-    ctaLabel: "Explore Fintech Marketing →",
+    ctaLabel: "Inquire for Fintech Growth →",
     href: "/contact",
     icon: CreditCard,
   },
@@ -54,8 +54,8 @@ const INDUSTRIES: IndustryCard[] = [
     title: "TECHNOLOGY",
     description:
       "Technical SEO, content, paid acquisition and digital growth systems.",
-    ctaLabel: "Explore Technology Marketing →",
-    href: "/services/technology-saas",
+    ctaLabel: "Inquire for Technology Growth →",
+    href: "/contact",
     icon: Cpu,
   },
   {
@@ -63,8 +63,8 @@ const INDUSTRIES: IndustryCard[] = [
     title: "PROFESSIONAL SERVICES",
     description:
       "High-intent search, lead generation, authority and conversion-focused websites.",
-    ctaLabel: "Explore Professional Services →",
-    href: "/services/marketing",
+    ctaLabel: "Inquire for Professional Services →",
+    href: "/contact",
     icon: Briefcase,
   },
   {
@@ -72,7 +72,7 @@ const INDUSTRIES: IndustryCard[] = [
     title: "LOCAL BUSINESSES",
     description:
       "Local visibility, AI-search discovery, lead generation and reputation.",
-    ctaLabel: "Explore Local Business Marketing →",
+    ctaLabel: "Inquire for Local Business Growth →",
     href: "/contact",
     icon: Store,
   },

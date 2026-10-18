@@ -11,6 +11,9 @@ interface SearchCard {
   description: string;
   icon: React.ElementType;
   badge?: string;
+  footerLabel: string;
+  ctaText: string;
+  href: string;
 }
 
 const SEARCH_CARDS: SearchCard[] = [
@@ -21,6 +24,9 @@ const SEARCH_CARDS: SearchCard[] = [
       "Technical SEO, content, internal linking, authority and search intent.",
     icon: Search,
     badge: "FOUNDATION",
+    footerLabel: "Technical & Semantic SEO",
+    ctaText: "Explore SEO Strategy",
+    href: "/services/seo-ai-search",
   },
   {
     number: "02",
@@ -29,6 +35,9 @@ const SEARCH_CARDS: SearchCard[] = [
       "Content structure, entities, authority, citations and visibility across AI-driven discovery.",
     icon: Sparkles,
     badge: "EXPANSION",
+    footerLabel: "AEO & GEO Optimization",
+    ctaText: "Explore AI Discovery",
+    href: "/services/seo-ai-search",
   },
   {
     number: "03",
@@ -37,6 +46,9 @@ const SEARCH_CARDS: SearchCard[] = [
       "Local, ecommerce, SaaS and industry-specific search journeys built around real customer intent.",
     icon: Target,
     badge: "CONVERSION",
+    footerLabel: "High-Intent Customer Journeys",
+    ctaText: "Explore Intent Mapping",
+    href: "/services/seo-ai-search",
   },
 ];
 
@@ -138,7 +150,7 @@ export default function AISearchSection() {
 
                   {/* Card Title */}
                   <h3 className="text-lg sm:text-xl font-semibold text-[#F3F3F3] tracking-wide mb-3 transition-colors">
-                    <Link href="/services/seo-ai-search" className="hover:text-[#FF6B2C] transition-colors">
+                    <Link href={card.href} className="hover:text-[#FF6B2C] transition-colors">
                       {card.title}
                     </Link>
                   </h3>
@@ -151,12 +163,12 @@ export default function AISearchSection() {
 
                 {/* Subtle Card Footer Indicator */}
                 <div className="mt-6 pt-3 border-t border-white/[0.04] flex items-center justify-between text-[11px] font-mono text-gray-500">
-                  <span>Architecture</span>
+                  <span className="text-gray-400 font-medium">{card.footerLabel}</span>
                   <Link
-                    href="/services/seo-ai-search"
+                    href={card.href}
                     className="text-gray-400 hover:text-[#FF6B2C] transition-colors inline-flex items-center gap-1"
                   >
-                    <span>Explore Service</span>
+                    <span>{card.ctaText}</span>
                     <ArrowRight size={10} />
                   </Link>
                 </div>

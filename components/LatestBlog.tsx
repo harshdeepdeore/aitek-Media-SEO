@@ -22,9 +22,8 @@ const BLOG_POSTS = [
     category: "BRANDING",
     title: "Why storytelling shapes brand success",
     date: "Dec 20, 2025",
-    author: "Mason Clark",
-    avatar:
-      "https://images.unsplash.com/photo-1599566150163-29194dcaad36?q=80&w=100&auto=format&fit=crop",
+    author: "Aitekmedia Team",
+    avatar: "/assets/logo.png",
     image:
       "https://images.unsplash.com/photo-1541701494587-cb58502866ab?q=80&w=800&auto=format&fit=crop",
     href: "/blogs",

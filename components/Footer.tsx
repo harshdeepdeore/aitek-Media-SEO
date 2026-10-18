@@ -32,11 +32,11 @@ const SERVICES_LINKS: FooterLink[] = [
 ];
 
 const INDUSTRIES_LINKS: FooterLink[] = [
-  { label: "SaaS", href: "/services/technology-saas" },
+  { label: "SaaS", href: "/#industries" },
   { label: "Ecommerce", href: "/#industries" },
   { label: "Fintech", href: "/#industries" },
-  { label: "Technology", href: "/services/technology-saas" },
-  { label: "Professional Services", href: "/services/marketing" },
+  { label: "Technology", href: "/#industries" },
+  { label: "Professional Services", href: "/#industries" },
   { label: "Local Businesses", href: "/#industries" },
 ];
 
