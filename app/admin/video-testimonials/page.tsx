@@ -1,5 +1,6 @@
 "use client";
 
+import { adminFetch } from "@/lib/auth/admin-fetch";
 import { useState, useEffect } from "react";
 import { Loader2, Plus, Trash2, Video } from "lucide-react";
 
@@ -10,9 +11,8 @@ export default function AdminVideoTestimonials() {
   const [form, setForm] = useState({ clientName: "", companyName: "", shortDescription: "", youtubeUrl: "", order: 0 });
 
   const fetchVideos = async () => {
-    const res = await fetch("/api/admin/video-testimonials");
-    const data = await res.json();
-    setVideos(data);
+    const res = await adminFetch("/api/admin/video-testimonials");
+    if (res.ok) setVideos(await res.json());
     setLoading(false);
   };
 
@@ -21,7 +21,7 @@ export default function AdminVideoTestimonials() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    const res = await fetch("/api/admin/video-testimonials", {
+    const res = await adminFetch("/api/admin/video-testimonials", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(form),
@@ -37,7 +37,7 @@ export default function AdminVideoTestimonials() {
 
   const handleDelete = async (id: string) => {
     if (!confirm("Delete this testimonial?")) return;
-    await fetch(`/api/admin/video-testimonials/${id}`, { method: "DELETE" });
+    await adminFetch(`/api/admin/video-testimonials/${id}`, { method: "DELETE" });
     fetchVideos();
   };
 

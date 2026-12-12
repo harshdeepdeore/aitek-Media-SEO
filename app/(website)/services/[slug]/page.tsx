@@ -187,7 +187,7 @@ export default function ServiceDetailsPage({ params }: { params: Promise<{ slug:
     // 2. Fetch Video Testimonials from Database API
     async function loadVideos() {
       try {
-        const res = await fetch("/api/admin/video-testimonials");
+        const res = await fetch("/api/video-testimonials");
         if (res.ok) {
           const data = await res.json();
           // Optional: filter only published if your API doesn't already

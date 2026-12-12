@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import connectDB from '@/lib/db';
 import Blog from '@/models/Blog';
+import { requireAdminApi } from "@/lib/auth/guard";
 
 const createSlug = (title: string) => {
   return title
@@ -10,6 +11,9 @@ const createSlug = (title: string) => {
 };
 
 export async function POST(req: Request) {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   try {
     await connectDB();
     const body = await req.json();
@@ -56,6 +60,9 @@ export async function POST(req: Request) {
 
 // GET: Fetch all blogs
 export async function GET() {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   try {
     await connectDB();
     const blogs = await Blog.find({}).sort({ createdAt: -1 }); // Newest first

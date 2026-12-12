@@ -1,8 +1,12 @@
 import connectDB from "@/lib/db";
 import  Lead  from "@/models/Lead";
 import { Campaign } from "@/models/Campaign";
+import { redirect } from "next/navigation";
+import { isAdmin } from "@/lib/auth/guard";
 
 export async function getDashboardData() {
+  if (!(await isAdmin())) redirect("/admin/login");
+
   try {
     await connectDB();
 

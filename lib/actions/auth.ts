@@ -2,22 +2,41 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { createHash, timingSafeEqual } from "node:crypto";
+import { SESSION_COOKIE, SESSION_TTL_SECONDS, createSessionToken } from "@/lib/auth/session";
+
+// Constant-time comparison; hashing first gives both sides the same length.
+function matches(input: unknown, expected: string) {
+  if (typeof input !== "string") return false;
+  const digest = (value: string) => createHash("sha256").update(value).digest();
+  return timingSafeEqual(digest(input), digest(expected));
+}
 
 export async function loginAction(formData: FormData) {
-  const username = formData.get("username") as string;
-  const password = formData.get("password") as string;
+  const username = formData.get("username");
+  const password = formData.get("password");
+  const adminUser = process.env.ADMIN_USER;
+  const adminPass = process.env.ADMIN_PASS;
 
   // Check against env variables
   if (
-    username === process.env.ADMIN_USER && 
-    password === process.env.ADMIN_PASS
+    adminUser &&
+    adminPass &&
+    matches(username, adminUser) &&
+    matches(password, adminPass)
   ) {
-    // Set a secure cookie valid for 7 days
+    const token = await createSessionToken();
+    if (!token) {
+      console.error("ADMIN_SESSION_SECRET is missing or shorter than 32 characters.");
+      return { error: "Admin login is not configured" };
+    }
+
     const cookieStore = await cookies();
-    cookieStore.set("admin_session", "true", { 
+    cookieStore.set(SESSION_COOKIE, token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      maxAge: 60 * 60 * 24 * 7, 
+      sameSite: "strict",
+      maxAge: SESSION_TTL_SECONDS,
       path: "/",
     });
     
@@ -29,6 +48,6 @@ export async function loginAction(formData: FormData) {
 
 export async function logoutAction() {
   const cookieStore = await cookies();
-  cookieStore.delete("admin_session");
+  cookieStore.delete(SESSION_COOKIE);
   redirect("/admin/login");
 }

@@ -3,8 +3,11 @@
 import connectDB from "@/lib/db";
 import { Campaign } from "@/models/Campaign";
 import { revalidatePath } from "next/cache";
+import { isAdmin } from "@/lib/auth/guard";
 
 export async function createCampaign(formData: FormData) {
+  if (!(await isAdmin())) return { success: false };
+
   await connectDB();
 
   try {

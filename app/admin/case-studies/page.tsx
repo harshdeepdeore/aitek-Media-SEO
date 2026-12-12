@@ -1,5 +1,6 @@
 "use client";
 
+import { adminFetch } from "@/lib/auth/admin-fetch";
 import useSWR, { mutate } from "swr";
 import Link from "next/link";
 import Image from "next/image";
@@ -15,7 +16,11 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-const fetcher = (url: string) => fetch(url).then((r) => r.json());
+const fetcher = (url: string) =>
+  adminFetch(url).then((r) => {
+    if (!r.ok) throw new Error("Failed to fetch case studies");
+    return r.json();
+  });
 
 export default function AdminCaseStudies() {
   const { data, error, isLoading } = useSWR("/api/admin/case-studies", fetcher);
@@ -29,7 +34,7 @@ export default function AdminCaseStudies() {
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this case study?")) return;
     
-    await fetch(`/api/admin/case-studies?id=${id}`, { method: "DELETE" });
+    await adminFetch(`/api/admin/case-studies?id=${id}`, { method: "DELETE" });
     mutate("/api/admin/case-studies"); // Refresh list
   };
 

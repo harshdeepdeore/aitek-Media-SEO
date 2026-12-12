@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import Lead from "@/models/Lead";
+import { requireAdminApi } from "@/lib/auth/guard";
 
 // --- GET: Fetch all leads ---
 export async function GET() {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   await connectDB();
   try {
     const leads = await Lead.find({}).sort({ createdAt: -1 });
@@ -15,6 +19,9 @@ export async function GET() {
 
 // --- PATCH: Update lead status ---
 export async function PATCH(req: Request) {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   await connectDB();
   try {
     const { id, status } = await req.json();
@@ -31,6 +38,9 @@ export async function PATCH(req: Request) {
 
 // --- DELETE: Remove a lead ---
 export async function DELETE(req: Request) {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   await connectDB();
   try {
     const { searchParams } = new URL(req.url);

@@ -1,5 +1,7 @@
 'use server'
 
+import { isAdmin } from '@/lib/auth/guard';
+
 const apiKey = process.env.GOOGLE_GEMINI_API_KEY;
 
 // 1. Defined Model List (Prioritized by quota/speed)
@@ -11,6 +13,10 @@ const MODELS = [
 ];
 
 export async function generateBlogAI(type: 'title' | 'outline' | 'seo', promptContext: string) {
+  if (!(await isAdmin())) {
+    return { error: 'Unauthorized. Please sign in again.' };
+  }
+
   if (!apiKey) {
     return { error: 'Gemini API Key is missing.' };
   }

@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import  connectDB  from "@/lib/db";
 import CaseStudy from "@/models/CaseStudy";
+import { requireAdminApi } from "@/lib/auth/guard";
 
 export async function PUT(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   const { id } = await params;
   await connectDB();
   const data = await req.json();
@@ -27,6 +31,9 @@ export async function DELETE(
   _: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   const { id } = await params;
   await connectDB();
   await CaseStudy.findByIdAndDelete(id);

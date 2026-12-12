@@ -1,5 +1,7 @@
 "use server";
 
+import { isAdmin } from "@/lib/auth/guard";
+
 const apiKey = process.env.GOOGLE_GEMINI_API_KEY;
 
 // 1. Defined Model List (Prioritized by speed/quota)
@@ -11,6 +13,8 @@ const MODELS = [
 ];
 
 export async function generateCaseStudyAI(topic: string, type: "titles" | "full_draft") {
+  if (!(await isAdmin())) return null;
+
   if (!apiKey) {
     console.error("Gemini API Key is missing.");
     return null;

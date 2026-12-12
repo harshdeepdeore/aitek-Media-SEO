@@ -2,9 +2,13 @@ import { NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import CaseStudy from "@/models/CaseStudy";
 import { slugify } from "@/lib/slugify"; // Assuming this utility exists, otherwise use a helper function
+import { requireAdminApi } from "@/lib/auth/guard";
 
 // --- GET: Fetch All or Single Case Study ---
 export async function GET(req: Request) {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   await connectDB();
   const { searchParams } = new URL(req.url);
   const id = searchParams.get("id");
@@ -37,6 +41,9 @@ export async function GET(req: Request) {
 
 // --- POST: Create New Case Study ---
 export async function POST(req: Request) {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   await connectDB();
   
   try {
@@ -67,6 +74,9 @@ export async function POST(req: Request) {
 
 // --- PUT: Update Existing Case Study ---
 export async function PUT(req: Request) {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   await connectDB();
   const { searchParams } = new URL(req.url);
   const id = searchParams.get("id");
@@ -105,6 +115,9 @@ export async function PUT(req: Request) {
 
 // --- DELETE: Remove Case Study ---
 export async function DELETE(req: Request) {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   await connectDB();
   const { searchParams } = new URL(req.url);
   const id = searchParams.get("id");

@@ -1,5 +1,6 @@
 "use client";
 
+import { adminFetch } from "@/lib/auth/admin-fetch";
 import { useEffect, useState } from "react";
 import { 
   CheckCircle, 
@@ -31,7 +32,7 @@ export default function AdminLeadsPage() {
   // --- FETCH DATA ---
   const fetchLeads = async () => {
     try {
-      const res = await fetch("/api/admin/leads");
+      const res = await adminFetch("/api/admin/leads");
       if (res.ok) {
         const data = await res.json();
         setLeads(data);
@@ -55,7 +56,7 @@ export default function AdminLeadsPage() {
     );
 
     try {
-      await fetch("/api/admin/leads", {
+      await adminFetch("/api/admin/leads", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, status: newStatus }),
@@ -72,7 +73,7 @@ export default function AdminLeadsPage() {
     setLeads((prev) => prev.filter((l) => l._id !== id));
 
     try {
-      await fetch(`/api/admin/leads?id=${id}`, { method: "DELETE" });
+      await adminFetch(`/api/admin/leads?id=${id}`, { method: "DELETE" });
     } catch (error) {
       console.error("Delete failed", error);
       fetchLeads();

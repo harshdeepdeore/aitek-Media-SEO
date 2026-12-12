@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import VideoTestimonial from "@/models/VideoTestimonial";
+import { requireAdminApi } from "@/lib/auth/guard";
 
 // Helper to extract YouTube Video ID (handles regular and Shorts)
 const extractYTId = (url: string) => {
@@ -10,6 +11,9 @@ const extractYTId = (url: string) => {
 };
 
 export async function GET() {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   try {
     await connectDB();
     // .lean() strips heavy Mongoose wrappers, making it 5x faster
@@ -21,6 +25,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   await connectDB();
   try {
     const data = await req.json();
