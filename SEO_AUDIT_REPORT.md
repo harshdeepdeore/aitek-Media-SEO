@@ -6,7 +6,7 @@
 | Branch / commit | `fix/homepage-seo` at `41157b6` |
 | Stack | Next.js 15.5.28 (App Router), React 19.1, TypeScript, Tailwind CSS 4 |
 | Scope | Audit only. No application code, content, styling or dependencies changed. |
-| Update | **D1 and D2 were fixed locally after the audit. Not pushed or deployed.** All other findings are as audited. |
+| Update | **D1, D2 and the image upload part of D24 were fixed locally after the audit. Not pushed or deployed.** All other findings are as audited. |
 
 **Method**
 
@@ -30,7 +30,7 @@
 
 | Area | Status |
 |---|---|
-| Security (affects SEO through spam and defacement risk) | D1 and D2 **fixed locally, not deployed**; live exposure unverified (E2); other risks in D24 |
+| Security (affects SEO through spam and defacement risk) | D1 and D2 **fixed locally, not deployed**; live exposure unverified (E2); upload fix (D24) also local only; other risks open |
 | Deployment of SEO work to the live site | **Critical**: not live |
 | Homepage metadata and schema | Good |
 | Crawl and indexing (sitemap, duplicates, canonicals) | Needs work |
@@ -382,11 +382,31 @@ No problem was found in these items, so the correction is "keep" and the priorit
 - **Problem:** Minor usability, security and maintenance issues.
 - **Correction:** Use `MotionConfig reducedMotion="user"`, add headers, switch to `remotePatterns`, remove unused files after confirmation.
 
-### D24 · High: Security risks remaining after D1 and D2
-- **File:** `lib/cloudinary.ts`, `app/admin/blogs/*`, `lib/actions/auth.ts`, pages that use `dangerouslySetInnerHTML`
-- **Current:** Image uploads use an unsigned Cloudinary preset that is visible in browser code. Logins are not rate limited. Stored HTML is not sanitised. There is no logout button, and sessions cannot be revoked one by one.
-- **Problem:** Outsiders could upload files to the account or guess the password; previously injected HTML would still run; a stolen session works until it expires.
-- **Correction:** Use signed uploads, throttle logins, sanitise HTML, add logout. Changing `ADMIN_SESSION_SECRET` ends all sessions. Contact form abuse is covered in D22.
+### D24 · High: Image upload security and other risks remaining after D1 and D2
+
+**Cloudinary uploads: ✅ fixed locally, not deployed. Not yet tested against a real Cloudinary account.** The other items listed at the end are still open.
+
+- **File:** `app/api/admin/uploads/sign/route.ts`, `lib/cloudinary.ts`, `lib/cloudinary-preset.ts`, `lib/upload-rules.ts`, `lib/image-url.ts`, admin blog and case study screens
+- **Current (at audit):** Both upload paths used an unsigned preset visible in browser code. Anyone with the cloud name and preset name could upload, with no server-side check of the user or the file.
+- **Correction applied:**
+  - Uploads are signed by an admin-only endpoint that signs a fixed set of parameters. The API secret stays on the server.
+  - Before signing, the server reads the preset from Cloudinary and refuses unless it is Signed, allows only JPG, PNG and WebP, has overwrite off, sets no fixed public ID and keeps file names unique. This covers both upload paths.
+  - Both paths upload as images (`/image/upload`; widget `resourceType: "image"`), one file at a time.
+  - SVG and GIF are removed from the pickers. New SVG addresses are refused in the case study image field and API; an existing SVG cover can still be saved unchanged.
+- **Tested:** isolated build with dummy values, a mocked preset lookup, simulated upload replies and an in-memory database. The real widget was used to confirm which parameters it asks to sign.
+
+**Setup needed:** create a new Signed preset (allowed formats `jpg,png,webp`, overwrite off); set `CLOUDINARY_API_SECRET`, `NEXT_PUBLIC_CLOUDINARY_API_KEY` and `NEXT_PUBLIC_CLOUDINARY_SIGNED_PRESET`; deploy; verify real uploads; **then delete the unsigned preset.**
+
+**Remaining upload limitations**
+- **The old unsigned preset still accepts anonymous uploads** until it is deleted in Cloudinary. If it is deployed live, this risk is unchanged today.
+- The 5 MB limit is checked in the browser only.
+- Cloudinary does not include the resource type in signatures; the preset's allowed formats are what block other file kinds.
+- A signature can be reused for one hour by the admin who obtained it.
+- A successful preset check is remembered for 60 seconds, so a dashboard change takes up to a minute to apply.
+- The SVG rule judges the address only. Images in article text, gallery and author image fields, and direct blog API calls are not checked.
+
+**Other risks still open**
+- Logins are not rate limited, stored HTML is not sanitised, there is no logout button and sessions cannot be revoked one by one (changing `ADMIN_SESSION_SECRET` ends all sessions). Contact form abuse is covered in D22.
 
 ---
 

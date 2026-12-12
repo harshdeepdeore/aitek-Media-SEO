@@ -13,6 +13,7 @@ import {
   Heading1, Heading2, List, ImageIcon, Link as LinkIcon 
 } from "lucide-react";
 import { uploadToCloudinary } from "@/lib/cloudinary";
+import { ACCEPTED_IMAGE_TYPES } from "@/lib/upload-rules";
 
 interface CaseStudyEditorProps {
   value: string;
@@ -81,14 +82,19 @@ export default function CaseStudyEditor({ value, onChange }: CaseStudyEditorProp
   const addImage = async () => {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = "image/*";
+    input.accept = ACCEPTED_IMAGE_TYPES;
     input.click();
 
     input.onchange = async () => {
       const file = input.files?.[0];
       if (!file || !editor) return;
-      const url = await uploadToCloudinary(file);
-      editor.chain().focus().setImage({ src: url }).run();
+      try {
+        const url = await uploadToCloudinary(file);
+        editor.chain().focus().setImage({ src: url }).run();
+        window.alert("Image uploaded successfully.");
+      } catch (error) {
+        window.alert(`Image upload failed: ${(error as Error).message}`);
+      }
     };
   };
 

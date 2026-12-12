@@ -11,6 +11,8 @@ import { ResultsEditor } from "@/components/case-study/ResultsEditor";
 import { TestimonialsEditor } from "@/components/case-study/TestimonialsEditor";
 import { generateCaseStudyAI } from "@/lib/actions/generateWithAI";
 import { uploadToCloudinary } from "@/lib/cloudinary";
+import { ACCEPTED_IMAGE_TYPES } from "@/lib/upload-rules";
+import { SVG_URL_MESSAGE, isSvgUrl } from "@/lib/image-url";
 
 export default function EditCaseStudy() {
   const router = useRouter();
@@ -93,10 +95,12 @@ export default function EditCaseStudy() {
     try {
       const url = await uploadToCloudinary(file);
       setForm((prev: any) => ({ ...prev, coverImage: url }));
+      alert("Image uploaded successfully.");
     } catch (error) {
-      alert("Failed to upload image.");
+      alert(`Image upload failed: ${(error as Error).message}`);
     } finally {
       setUploading(false);
+      e.target.value = ""; // lets the same file be chosen again
     }
   };
 
@@ -437,7 +441,7 @@ export default function EditCaseStudy() {
                         <span className="text-sm font-medium text-gray-600">
                           {uploading ? "Uploading..." : "Click to upload image"}
                         </span>
-                        <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+                        <input type="file" accept={ACCEPTED_IMAGE_TYPES} onChange={handleImageUpload} className="hidden" />
                       </label>
                     </div>
                   ) : (
@@ -447,7 +451,14 @@ export default function EditCaseStudy() {
                         <input 
                           placeholder="https://example.com/image.jpg"
                           className="flex-1 text-sm outline-none text-gray-700 placeholder:text-gray-400"
-                          onBlur={(e) => setForm({ ...form, coverImage: e.target.value })}
+                          onBlur={(e) => {
+                            if (isSvgUrl(e.target.value)) {
+                              alert(SVG_URL_MESSAGE);
+                              e.target.value = "";
+                              return;
+                            }
+                            setForm({ ...form, coverImage: e.target.value });
+                          }}
                         />
                       </div>
                       <p className="text-xs text-gray-500 pl-1">Paste a direct link to an image.</p>

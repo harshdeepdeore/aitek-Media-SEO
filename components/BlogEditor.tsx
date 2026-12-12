@@ -8,6 +8,7 @@ import { TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import Underline from "@tiptap/extension-underline";
 import { uploadToCloudinary } from "@/lib/cloudinary";
+import { ACCEPTED_IMAGE_TYPES } from "@/lib/upload-rules";
 import { useEffect } from "react"; // 1. Import useEffect
 
 interface BlogEditorProps {
@@ -67,7 +68,7 @@ export default function BlogEditor({ value, onChange }: BlogEditorProps) {
   const addImage = async () => {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = "image/*";
+    input.accept = ACCEPTED_IMAGE_TYPES;
     input.click();
 
     input.onchange = async () => {
@@ -75,13 +76,14 @@ export default function BlogEditor({ value, onChange }: BlogEditorProps) {
       if (!file || !editor) return;
 
       try {
-        // Ensure you have a loader or toast here in a real app
         const url = await uploadToCloudinary(file);
         if (url) {
           editor.chain().focus().setImage({ src: url }).run();
+          window.alert("Image uploaded successfully.");
         }
       } catch (error) {
         console.error("Image upload failed", error);
+        window.alert(`Image upload failed: ${(error as Error).message}`);
       }
     };
   };

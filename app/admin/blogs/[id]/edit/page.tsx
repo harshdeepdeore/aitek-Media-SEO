@@ -5,6 +5,7 @@ import { useForm, SubmitHandler } from 'react-hook-form';
 import BlogEditor from '@/components/BlogEditor';
 import { Save, X, ImagePlus, ChevronLeft, Loader2, Search, Settings } from 'lucide-react';
 import { CldUploadWidget } from 'next-cloudinary'; 
+import { COVER_WIDGET_OPTIONS, SIGNATURE_ENDPOINT, UPLOAD_PRESET, UPLOADS_CONFIGURED } from '@/lib/upload-rules';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -239,10 +240,21 @@ export default function EditBlogPage({ params }: { params: { id: string } }) {
               <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 space-y-4">
                  <h3 className="text-sm font-medium text-slate-900 uppercase tracking-wide">Featured Image</h3>
                  
-                 {process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ? (
+                 {UPLOADS_CONFIGURED ? (
                    <CldUploadWidget 
-                      uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET}
-                      onSuccess={(result: any) => setValue('coverImage', result.info.secure_url)}
+                      uploadPreset={UPLOAD_PRESET}
+                      signatureEndpoint={SIGNATURE_ENDPOINT}
+                      options={COVER_WIDGET_OPTIONS}
+                      onSuccess={(result: any) => {
+                        const url = result?.info?.secure_url;
+                        if (!url) return window.alert('Image upload failed: no image address was returned.');
+                        setValue('coverImage', url);
+                        window.alert('Image uploaded successfully.');
+                      }}
+                      onError={(error) => {
+                        const reason = typeof error === 'string' ? error : error?.statusText || 'Unknown error';
+                        window.alert(`Image upload failed: ${reason}. If your session expired, sign in again in another tab.`);
+                      }}
                    >
                       {({ open }) => (
                           <div 

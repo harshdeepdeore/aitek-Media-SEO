@@ -3,6 +3,7 @@ import connectDB from "@/lib/db";
 import CaseStudy from "@/models/CaseStudy";
 import { slugify } from "@/lib/slugify"; // Assuming this utility exists, otherwise use a helper function
 import { requireAdminApi } from "@/lib/auth/guard";
+import { SVG_URL_MESSAGE, isSvgUrl } from "@/lib/image-url";
 
 // --- GET: Fetch All or Single Case Study ---
 export async function GET(req: Request) {
@@ -49,6 +50,10 @@ export async function POST(req: Request) {
   try {
     const data = await req.json();
 
+    if (isSvgUrl(data.coverImage)) {
+      return NextResponse.json({ error: SVG_URL_MESSAGE, message: SVG_URL_MESSAGE }, { status: 400 });
+    }
+
     // Generate slug from title if not provided
     const slug = data.slug || slugify(data.title);
 
@@ -90,6 +95,13 @@ export async function PUT(req: Request) {
 
     // Optional: Re-generate slug if title changed (usually better to keep slug stable for SEO)
     // const slug = slugify(data.title); 
+
+    if (isSvgUrl(data.coverImage)) {
+      const current = await CaseStudy.findById(id);
+      if (current?.coverImage !== data.coverImage) {
+        return NextResponse.json({ error: SVG_URL_MESSAGE, message: SVG_URL_MESSAGE }, { status: 400 });
+      }
+    }
 
     const updatedCaseStudy = await CaseStudy.findByIdAndUpdate(
       id,
