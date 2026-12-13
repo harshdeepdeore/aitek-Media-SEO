@@ -91,7 +91,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Menu */}
-        <div className="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium text-gray-600">
+        <div className="hidden lg:flex items-center gap-4 min-[1100px]:gap-8 text-sm font-medium text-gray-600">
           
           {/* Services Dropdown */}
           <div 
@@ -247,27 +247,38 @@ export default function Navbar() {
           <Link
             href="/contact"
             onClick={closeAll}
-            className="bg-black text-white px-5 py-2.5 rounded-xl hover:bg-gray-800 transition-all font-medium text-sm whitespace-nowrap shadow-sm active:scale-95"
+            className="bg-black text-white px-4 min-[1100px]:px-5 py-2.5 rounded-xl hover:bg-gray-800 transition-all font-medium text-sm whitespace-nowrap shadow-sm active:scale-95"
           >
             Talk to a Growth Strategist
           </Link>
         </div>
 
-        {/* Mobile Toggle */}
-        <button 
-          type="button"
-          aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={isMobileMenuOpen}
-          className="md:hidden text-black p-1 focus:outline-none" 
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-        >
-          {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
+        {/* Below desktop width: menu toggle, with the CTA beside it on tablets */}
+        <div className="flex items-center gap-4 lg:hidden">
+          <Link
+            href="/contact"
+            onClick={closeAll}
+            className="hidden md:block bg-black text-white px-5 py-2.5 rounded-xl hover:bg-gray-800 transition-all font-medium text-sm whitespace-nowrap shadow-sm active:scale-95"
+          >
+            Talk to a Growth Strategist
+          </Link>
+
+          {/* Mobile Toggle */}
+          <button
+            type="button"
+            aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMobileMenuOpen}
+            className="text-black p-1 focus:outline-none"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
+            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Dropdown Menu with Accordion */}
       {isMobileMenuOpen && (
-        <div className="absolute top-20 left-0 w-full bg-white text-black border border-gray-200 rounded-2xl p-5 flex flex-col gap-2 md:hidden shadow-xl animate-in fade-in zoom-in duration-200 max-h-[85vh] overflow-y-auto">
+        <div className="absolute top-20 left-0 w-full bg-white text-black border border-gray-200 rounded-2xl p-5 flex flex-col gap-2 lg:hidden shadow-xl animate-in fade-in zoom-in duration-200 max-h-[85vh] overflow-y-auto">
           
           {/* Services Accordion */}
           <div className="border-b border-gray-100 pb-2">
@@ -381,7 +392,7 @@ export default function Navbar() {
           {/* Mobile CTA */}
           <Link
             href="/contact"
-            className="bg-black text-white text-center py-3.5 rounded-xl font-medium text-sm hover:bg-gray-800 transition-all mt-2 active:scale-95 shadow-sm"
+            className="md:hidden bg-black text-white text-center py-3.5 rounded-xl font-medium text-sm hover:bg-gray-800 transition-all mt-2 active:scale-95 shadow-sm"
             onClick={closeAll}
           >
             Talk to a Growth Strategist
