@@ -25,7 +25,7 @@
     "mongoose": "^9.13.4",
     "next": "15.5.29",
     "next-cloudinary": "^6.17.5",
-    "nodemailer": "^8.0.0",
+    "nodemailer": "^10.6.6",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-hook-form": "^7.71.1",
