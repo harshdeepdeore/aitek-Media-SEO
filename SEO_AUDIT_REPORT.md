@@ -293,6 +293,16 @@ No problem was found in these items, so the correction is "keep" and the priorit
 - **Correction:** Show the three newest posts from the database with their real URLs, using the same design.
 
 ### D9 · High: Pricing requirement is not met
+**Status: implemented locally on 13 December 2026 for the six service pages, not pushed or deployed.** Three packages per service from the supplied pricing brief. `/services/marketing` and `/services/technology-saas` still show the old four packages. Prices and terms need business owner approval before publishing.
+
+**Open approval items (committing this code does not approve any price or wording for publishing):**
+- **AI Creative Growth Subscription (₹29,999/month):** shown with the brief's wording. The brief requires clarifying, before publishing, whether the "2 ad-ready variations" are additional videos or alternate exports within the 4-video allowance. **Unresolved.**
+- Starting prices, tax treatment ("Taxes are extra"), margins, deliverable quantities and definitions, revision limits, turnaround, package names, terms and exclusions.
+- Automation care plans (Workflow Care, Automation Support, Managed Automation): the brief gives names and prices only; monitoring, response times, change hours and support channels are undefined.
+- Page titles, meta descriptions and section headings written during implementation.
+- Enquiry delivery: package preselection was tested; no test enquiry was sent.
+
+**As audited, before these pages were built:**
 - **File:** `components/PlansSection.tsx:7-61`, `lib/servicesData.ts`, `services/[slug]/page.tsx:588`
 - **Current:** One hard-coded list of **four web development** packages (₹15k, ₹25k, ₹40k, ₹75k) appears on every service page. `servicesData.ts` has no pricing data.
 - **Problem:** The requirement is three relevant packages for each of six services (18). Zero services meet it: five show unrelated packages and web development shows four. Visitors to the SEO page are offered e-commerce builds.

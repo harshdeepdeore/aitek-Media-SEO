@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { Mail, MapPin, Phone, Send, Loader2, CheckCircle2, Calendar, MessageSquare } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Cal, { getCalApi } from "@calcom/embed-react";
+import { enquirySubject } from "@/lib/enquiry";
 
 export default function ContactPage() {
   const [loading, setLoading] = useState(false);
@@ -16,6 +17,17 @@ export default function ContactPage() {
     subject: "Web Development",
     message: "",
   });
+
+  // --- PRESELECTION FROM A SERVICE PAGE (?service=...&package=...) ---
+  const [selection, setSelection] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const subject = enquirySubject(params.get("service"), params.get("package"));
+    if (!subject) return;
+    setSelection(subject);
+    setFormData((current) => ({ ...current, subject }));
+  }, []);
 
   // --- CAL.COM INITIALIZATION ---
   useEffect(() => {
@@ -48,7 +60,7 @@ export default function ContactPage() {
 
       if (res.ok) {
         setSuccess(true);
-        setFormData({ name: "", email: "", subject: "Web Development", message: "" });
+        setFormData({ name: "", email: "", subject: selection || "Web Development", message: "" });
       } else {
         alert(data.error || "Something went wrong.");
       }
@@ -226,6 +238,7 @@ export default function ContactPage() {
                               onChange={handleChange}
                               className="w-full bg-[#070B12] border border-white/10 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-orange-500/50 focus:ring-1 focus:ring-orange-500/50 transition-all appearance-none cursor-pointer"
                             >
+                              {selection && <option value={selection}>{selection}</option>}
                               <option value="Web Development">Web Development</option>
                               <option value="Mobile App">Mobile App</option>
                               <option value="Design System">Design System</option>
@@ -276,7 +289,7 @@ export default function ContactPage() {
                   >
                     <Cal 
                         namespace="30min"
-                        calLink="aitekmedia/30min"
+                        calLink={selection ? `aitekmedia/30min?notes=${encodeURIComponent(selection)}` : "aitekmedia/30min"}
                         style={{ width: "100%", height: "100%", overflow: "scroll" }}
                         config={{ layout: "month_view", theme: "dark" }}
                     />
