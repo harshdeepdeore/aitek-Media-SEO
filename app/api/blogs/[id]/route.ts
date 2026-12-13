@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import connectDB from '@/lib/db';
 import Blog from '@/models/Blog';
 import { requireAdminApi } from "@/lib/auth/guard";
+import { sanitizeFields } from "@/lib/sanitize";
 
 // PUT: Update a blog post
 export async function PUT(
@@ -14,7 +15,7 @@ export async function PUT(
   try {
     await connectDB();
     const { id } = await params;
-    const body = await req.json();
+    const body = sanitizeFields(await req.json(), ["content"]);
 
     // 1. Check if blog exists first
     const existingBlog = await Blog.findById(id);

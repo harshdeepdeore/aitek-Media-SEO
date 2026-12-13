@@ -3,6 +3,7 @@ import  connectDB  from "@/lib/db";
 import CaseStudy from "@/models/CaseStudy";
 import { requireAdminApi } from "@/lib/auth/guard";
 import { SVG_URL_MESSAGE, isSvgUrl } from "@/lib/image-url";
+import { sanitizeFields } from "@/lib/sanitize";
 
 export async function PUT(
   req: Request,
@@ -13,7 +14,7 @@ export async function PUT(
 
   const { id } = await params;
   await connectDB();
-  const data = await req.json();
+  const data = sanitizeFields(await req.json(), ["challenge", "solution", "content"]);
 
   if (isSvgUrl(data.coverImage)) {
     const current = await CaseStudy.findById(id);

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import connectDB from '@/lib/db';
 import Blog from '@/models/Blog';
 import { requireAdminApi } from "@/lib/auth/guard";
+import { sanitizeFields } from "@/lib/sanitize";
 
 const createSlug = (title: string) => {
   return title
@@ -16,7 +17,7 @@ export async function POST(req: Request) {
 
   try {
     await connectDB();
-    const body = await req.json();
+    const body = sanitizeFields(await req.json(), ["content"]);
     
     if (!body.title || !body.content) {
       return NextResponse.json(

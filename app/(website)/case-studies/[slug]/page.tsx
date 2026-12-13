@@ -5,6 +5,7 @@ import { Metadata } from 'next';
 import { ArrowRight, MessageSquareQuote } from 'lucide-react';
 import CaseStudy, { ICaseStudy } from '@/models/CaseStudy';
 import connectDB from '@/lib/db';
+import { sanitizeRichText } from '@/lib/sanitize';
 
 // --- TYPES ---
 type Props = {
@@ -135,7 +136,7 @@ export default async function CaseStudyDetailsPage({ params }: Props) {
           <p className="text-orange-400 text-sm font-medium uppercase tracking-[0.25em] mb-3">01. The Challenge</p>
           <div 
             className="prose prose-xl prose-invert max-w-none prose-headings:font-medium prose-headings:text-white prose-p:text-gray-300 prose-strong:text-orange-400 prose-a:text-orange-500 hover:prose-a:text-orange-400"
-            dangerouslySetInnerHTML={{ __html: caseStudy.challenge }} 
+            dangerouslySetInnerHTML={{ __html: sanitizeRichText(caseStudy.challenge) }} 
           />
         </section>
 
@@ -145,7 +146,7 @@ export default async function CaseStudyDetailsPage({ params }: Props) {
           <p className="text-orange-400 text-sm font-medium uppercase tracking-[0.25em] mb-3">02. The Solution</p>
           <div 
             className="prose prose-xl prose-invert max-w-none prose-headings:font-medium prose-headings:text-white prose-p:text-gray-300 prose-strong:text-orange-400 prose-a:text-orange-500"
-            dangerouslySetInnerHTML={{ __html: caseStudy.solution || caseStudy.content }} 
+            dangerouslySetInnerHTML={{ __html: sanitizeRichText(caseStudy.solution || caseStudy.content) }} 
           />
         </section>
 
@@ -216,7 +217,7 @@ export default async function CaseStudyDetailsPage({ params }: Props) {
              <p className="text-gray-500 text-sm font-medium uppercase tracking-[0.2em] mb-3">Deep Dive</p>
              <div 
                className="prose prose-xl prose-invert max-w-none prose-p:text-gray-400"
-               dangerouslySetInnerHTML={{ __html: caseStudy.content }} 
+               dangerouslySetInnerHTML={{ __html: sanitizeRichText(caseStudy.content) }} 
              />
            </section>
         )}

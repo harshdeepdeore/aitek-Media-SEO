@@ -5,6 +5,7 @@ import Blog from '@/models/Blog';
 import { notFound } from 'next/navigation';
 import { ChevronLeft, Clock, Calendar, Share2, Facebook, Twitter, Linkedin } from 'lucide-react';
 import type { Metadata } from 'next';
+import { sanitizeRichText } from '@/lib/sanitize';
 
 // --- 1. Types & Helpers ---
 
@@ -183,7 +184,7 @@ export default async function SingleBlogPage({ params }: PageProps) {
               prose-code:text-blue-600 prose-code:bg-blue-50 prose-code:px-1 prose-code:py-0.5 prose-code:rounded
               marker:text-blue-500
             "
-            dangerouslySetInnerHTML={{ __html: blog.content }} 
+            dangerouslySetInnerHTML={{ __html: sanitizeRichText(blog.content) }} 
           />
           
           {/* --- Footer / Tags --- */}
