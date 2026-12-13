@@ -10,6 +10,15 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+// Form input goes into an HTML email, so it must not be able to add its own markup.
+const escapeHtml = (value: unknown) =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 export const sendLeadEmail = async (data: any) => {
   try {
     const info = await transporter.sendMail({
@@ -19,13 +28,13 @@ export const sendLeadEmail = async (data: any) => {
       html: `
         <div style="font-family: Arial, sans-serif; color: #333; max-width: 600px;">
           <h2 style="color: #F97316;">New Website Inquiry</h2>
-          <p><strong>Name:</strong> ${data.name}</p>
-          <p><strong>Email:</strong> <a href="mailto:${data.email}">${data.email}</a></p>
-          <p><strong>Subject:</strong> ${data.subject}</p>
+          <p><strong>Name:</strong> ${escapeHtml(data.name)}</p>
+          <p><strong>Email:</strong> <a href="mailto:${escapeHtml(data.email)}">${escapeHtml(data.email)}</a></p>
+          <p><strong>Subject:</strong> ${escapeHtml(data.subject)}</p>
           <hr style="border: 1px solid #eee; margin: 20px 0;" />
           <p><strong>Message:</strong></p>
           <div style="background: #f9f9f9; padding: 15px; border-radius: 5px; border-left: 4px solid #F97316;">
-            ${data.message}
+            ${escapeHtml(data.message)}
           </div>
         </div>
       `,

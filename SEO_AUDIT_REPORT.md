@@ -275,6 +275,7 @@ No problem was found in these items, so the correction is "keep" and the priorit
 - **Correction:** Add `revalidate`, or call `revalidatePath("/blogs")` after every admin change.
 
 ### D6 · High: Duplicate service page `/services/marketing`
+**Status: fixed locally.** The address now redirects permanently to `/services/performance-marketing` and is removed from the sitemap.
 - **File:** `lib/servicesData.ts:106-141`, `app/sitemap.ts:57`
 - **Current:** A second "PPC & Performance Marketing" page with the same title, H1 and description, its own canonical, and a sitemap entry. It is not linked internally.
 - **Problem:** Duplicate content competing with `/services/performance-marketing`.

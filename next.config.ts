@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The old duplicate performance marketing address.
+  async redirects() {
+    return [{ source: "/services/marketing", destination: "/services/performance-marketing", permanent: true }];
+  },
   images: {
     domains: ["images.unsplash.com", "media.istockphoto.com", "i.pravatar.cc"],
   },
