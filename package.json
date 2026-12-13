@@ -23,7 +23,7 @@
     "framer-motion": "^12.29.2",
     "lucide-react": "^0.563.0",
     "mongoose": "^9.1.5",
-    "next": "15.5.28",
+    "next": "15.5.29",
     "next-cloudinary": "^6.17.5",
     "nodemailer": "^8.0.0",
     "react": "19.1.0",
