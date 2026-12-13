@@ -17,8 +17,10 @@ Project `aitek-media-website` ("Aitek Media website"). Do these in the [Firebase
 
 ## 3. Authentication settings
 1. **Authentication** → **Settings** → **Authorized domains** → add `localhost` if missing. Add your Vercel domain before deployment.
-2. **Authentication** → **Settings** → **User actions** → turn **off** "Enable create (sign-up)".
-   Google sign-in for an account that does not exist yet is then refused.
+2. In **Authentication** → **Settings**, look for **User actions** and turn off account creation if the option is offered.
+   Firebase documents that this blocks end-user sign-up. The exact label, whether an Identity Platform upgrade is
+   needed and whether it also blocks a first Google sign-in are not confirmed; they will be tested.
+   Admin access does not depend on it: only an account listed in `admins` gets in.
 3. **Authentication** → **Users**: confirm the administrator account exists. Do not create a second one.
 4. **Email verification matters.** If an email-and-password account is unverified and the same Google address signs in, Firebase can remove the password sign-in. The setup script will report whether the address is verified and, if you agree, mark it verified.
 
@@ -34,6 +36,10 @@ npm install
 npm run dev
 ```
 Emulator instructions will be added with the implementation.
+
+## Node.js version
+The project now needs **Node.js 22.12 or later** (`sanitize-html`; the current `firebase-admin` needs 22). Check
+**Vercel → Project → Settings → Build and Deployment → Node.js Version**.
 
 ## For Vercel later
 Add the same variables under **Project → Settings → Environment Variables**, marking secrets as sensitive. Nothing is deployed yet.
