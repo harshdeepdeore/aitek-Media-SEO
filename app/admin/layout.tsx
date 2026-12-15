@@ -10,6 +10,7 @@ import {
   Settings,
   Users,
 } from "lucide-react";
+import LogoutButton from "@/components/admin/LogoutButton";
 
 const NAV_ITEMS = [
   { label: "Overview", href: "/admin", icon: LayoutDashboard },
@@ -89,6 +90,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               <button className="hidden h-11 rounded-xl border border-slate-800/70 px-4 text-sm font-semibold text-slate-200 transition hover:border-emerald-400/70 hover:text-emerald-200 sm:inline-flex">
                 New Lead
               </button>
+              <LogoutButton />
             </div>
           </header>
 

@@ -2,18 +2,30 @@ import { NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import Lead from "@/models/Lead"; // Ensure you have the Lead model from previous steps
 import { sendLeadEmail } from "@/lib/mail";
+import { clientKey } from "@/lib/security/client-key";
+import { readEnquiry } from "@/lib/security/enquiry-input";
+import { mongoLimitStore } from "@/lib/security/mongo-limit-store";
+import { allowEnquiry } from "@/lib/security/rate-limit";
 
 export async function POST(req: Request) {
+  // 1. Validation, before anything is stored or sent
+  const enquiry = await readEnquiry(req);
+  if (!enquiry.ok) {
+    return NextResponse.json({ error: enquiry.error }, { status: enquiry.status });
+  }
+
+  const limit = await allowEnquiry(mongoLimitStore, clientKey(req.headers));
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many messages. Please try again later, or email or call us." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
+    );
+  }
+
   await connectDB();
 
   try {
-    const data = await req.json();
-    const { name, email, subject, message } = data;
-
-    // 1. Validation
-    if (!name || !email || !message) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
-    }
+    const { name, email, subject, message } = enquiry.data;
 
     // 2. Save to Database (Optional but recommended)
     // If you haven't set up the Lead model yet, you can comment this block out.

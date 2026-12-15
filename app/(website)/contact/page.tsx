@@ -5,6 +5,7 @@ import { Mail, MapPin, Phone, Send, Loader2, CheckCircle2, Calendar, MessageSqua
 import { motion, AnimatePresence } from "framer-motion";
 import Cal, { getCalApi } from "@calcom/embed-react";
 import { enquirySubject } from "@/lib/enquiry";
+import { ENQUIRY_LIMITS } from "@/lib/security/enquiry-input";
 
 export default function ContactPage() {
   const [loading, setLoading] = useState(false);
@@ -209,6 +210,7 @@ export default function ContactPage() {
                             <input 
                               name="name"
                               required
+                              maxLength={ENQUIRY_LIMITS.name}
                               value={formData.name}
                               onChange={handleChange}
                               className="w-full bg-[#070B12] border border-white/10 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-orange-500/50 focus:ring-1 focus:ring-orange-500/50 transition-all placeholder:text-gray-700"
@@ -221,6 +223,7 @@ export default function ContactPage() {
                               name="email"
                               type="email"
                               required
+                              maxLength={ENQUIRY_LIMITS.email}
                               value={formData.email}
                               onChange={handleChange}
                               className="w-full bg-[#070B12] border border-white/10 rounded-xl px-4 py-3.5 text-white focus:outline-none focus:border-orange-500/50 focus:ring-1 focus:ring-orange-500/50 transition-all placeholder:text-gray-700"
@@ -256,6 +259,7 @@ export default function ContactPage() {
                           <textarea 
                             name="message"
                             required
+                            maxLength={ENQUIRY_LIMITS.message}
                             rows={5}
                             value={formData.message}
                             onChange={handleChange}
