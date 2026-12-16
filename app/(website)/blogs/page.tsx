@@ -14,6 +14,9 @@ export const metadata: Metadata = {
   },
 };
 
+// Posts are added in the admin panel at any time, so this list is built on every request.
+export const dynamic = "force-dynamic";
+
 // Fetch data directly in Server Component
 async function getBlogs() {
   try {

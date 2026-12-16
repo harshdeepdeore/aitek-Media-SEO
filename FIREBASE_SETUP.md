@@ -56,8 +56,10 @@ gcloud firestore fields ttls update expiresAt --collection-group=rateLimits --en
 ```
 This has not been run against the real project.
 
-## 6. Copy the data
-`MONGODB_URI` must be in `.env.local`. MongoDB is only read.
+## 6. Copy the data (not used: this site starts fresh)
+The decision is to start with an empty Firestore database and not import anything from MongoDB, so do **not** run
+the commands below. They remain only for anyone who later needs to copy an old database. `MONGODB_URI` must then be
+in `.env.local`; MongoDB is only read.
 ```
 npm run migrate
 npm run migrate -- --apply
@@ -65,7 +67,11 @@ npm run migrate -- --apply
 The first command is a dry run. Check its counts before the second. Run it again just before switching.
 
 ## 7. Switch over
-Set `AUTH_PROVIDER=firebase` and `DATA_BACKEND=firestore`, first locally, then on a Vercel preview, then production.
+Set `AUTH_PROVIDER=firebase` and `DATA_BACKEND=firestore`, first locally (in `.env.local`), then on a Vercel preview, then
+production. With both set, `MONGODB_URI`, `ADMIN_USER`, `ADMIN_PASS` and `ADMIN_SESSION_SECRET` are not needed for the
+admin panel, and the MongoDB code is never loaded. (`ADMIN_SESSION_SECRET` is still worth setting: it keys the hash used
+for rate limiting. Without it a fixed fallback is used.) The code defaults stay `mongodb`/`password` so a deployment
+that has not set these variables behaves as before.
 To go back, remove both. Anything saved in Firestore in the meantime is not copied back to MongoDB.
 
 ## Local development with the emulators
