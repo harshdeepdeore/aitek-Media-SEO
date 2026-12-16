@@ -47,6 +47,13 @@ Options tested on 13 December 2026. None was applied:
 | Override `url-loader` to 5.11.0 (no Zod) | Release is deprecated, `CldImage` threw a missing `width` error on a normal render, and image flags are no longer validated |
 | Override `url-loader` to 6.x | Not tried. It forces a new major version under `next-cloudinary@6` |
 
+### Rechecked 16 December 2026
+
+No Zod 3 patch exists (latest 3.25.76), and every `next-cloudinary` 6.x release up to 6.19.3 pins
+`url-loader@5.10.4`. An override to `url-loader@6.3.2` (no Zod) was tried in a throwaway copy: 0 production findings,
+`tsc` and the build passed, image URLs and the `fill` rendering this project uses were identical, but `CldImage`
+with `width` and `height` threw a missing `width` error and invalid image flags were passed into URLs. Not applied.
+
 ### Remaining risk
 
 Assessed as low, from reading the code rather than from an exploit test:

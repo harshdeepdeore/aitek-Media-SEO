@@ -37,6 +37,12 @@ yarn-error.log*
 # service account keys
 *serviceaccount*.json
 *firebase-adminsdk*.json
+*service-account*.json
+*service_account*.json
+*serviceAccount*.json
+firebase-key*.json
+# the name Google Cloud gives a downloaded key: <project>-<id>.json
+aitek-media-website-*.json
 
 # vercel
 .vercel

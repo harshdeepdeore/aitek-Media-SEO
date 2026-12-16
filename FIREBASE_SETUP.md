@@ -3,7 +3,7 @@
 Project `aitek-media-website` ("Aitek Media website"). Do these in the [Firebase console](https://console.firebase.google.com/). **Never paste a private key into chat.**
 
 ## 1. Web app configuration (public values)
-1. Gear icon → **Project settings** → **General** → **Your apps** → your Web app.
+1. Gear icon → **Project settings** → **General** → **Your apps** → your Web app. If there is none, add one (no Hosting needed).
 2. Under **SDK setup and configuration** choose **Config**.
 3. Create `.env.local` in the project folder (copy `.env.example`) and fill the `NEXT_PUBLIC_FIREBASE_*` lines.
 
@@ -15,7 +15,10 @@ Project `aitek-media-website` ("Aitek Media website"). Do these in the [Firebase
    - `private_key` → `FIREBASE_PRIVATE_KEY`, in double quotes, keeping the `\n` sequences exactly
 3. **Delete the downloaded JSON file** (and empty the Recycle Bin). Do not put it in the project folder.
 
-## 3. Authentication settings
+## 3. Firestore database and Authentication settings
+First, under **Firestore Database**, create the `(default)` database in **production mode** if it does not exist.
+The location cannot be changed later.
+
 1. **Authentication** → **Settings** → **Authorized domains** → add `localhost` if missing. Add your Vercel domain before deployment.
 2. In **Authentication** → **Settings**, look for **User actions** and turn off account creation if the option is offered.
    Firebase documents that this blocks end-user sign-up. The exact label, whether an Identity Platform upgrade is
@@ -35,7 +38,8 @@ yours, run `npm run admin:create -- --verify-email`.
 
 ## 5. Firestore rules and indexes
 Review `firestore.rules` and `firestore.indexes.json`, then publish them. This **replaces** the project's current
-Firestore rules.
+Firestore rules. The indexes file also sets an expiry (TTL) policy for `rateLimits`; this has not been tried against
+the real project and may require billing to be enabled.
 ```
 npx firebase login
 npx firebase deploy --only firestore --project aitek-media-website
@@ -65,4 +69,5 @@ The project now needs **Node.js 22.12 or later** (`sanitize-html`; the current `
 **Vercel → Project → Settings → Build and Deployment → Node.js Version**.
 
 ## For Vercel later
-Add the same variables under **Project → Settings → Environment Variables**, marking secrets as sensitive. Nothing is deployed yet.
+Add the same variables under **Project → Settings → Environment Variables**, marking secrets as sensitive. The `NEXT_PUBLIC_*` values are
+built into the site, so redeploy after changing them. Never set the emulator variables on Vercel. Nothing is deployed yet.
