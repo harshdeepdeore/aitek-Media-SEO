@@ -113,7 +113,7 @@ test("the caller is identified by address, stored only as a keyed hash", () => {
 
 test("login and contact use the shared database, not memory", () => {
   const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
-  assert.match(read("lib/actions/auth.ts"), /guardLogin\(mongoLimitStore,/);
-  assert.match(read("app/api/contact/route.ts"), /allowEnquiry\(mongoLimitStore,/);
+  assert.match(read("lib/actions/auth.ts"), /guardLogin\(limitStore\(\),/);
+  assert.match(read("app/api/contact/route.ts"), /allowEnquiry\(limitStore\(\),/);
   assert.match(read("lib/security/mongo-limit-store.ts"), /findOneAndUpdate[\s\S]*upsert: true/);
 });

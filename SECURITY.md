@@ -49,7 +49,8 @@ To end a lockout early, delete the matching document from `ratelimits` (`login:e
 
 1. **One session cannot be revoked.** A copy of a cookie keeps working until it expires, even after logout.
 2. **Changing `ADMIN_PASS` does not end existing sessions.** Rotate `ADMIN_SESSION_SECRET` as well.
-3. **The MongoDB queries are not yet verified against a real server.** Tests use an in-memory stand-in.
+3. **MongoDB queries were verified on a local MongoDB 6.0.26** (16 December 2026), not on the hosted database, so
+   the hosted user’s permissions (including creating the TTL index) are unconfirmed.
 4. **The shared limits can be abused.** Someone using many addresses can block sign-in, or the contact form,
    for one window.
 5. **Addresses are read from `x-real-ip` / `x-forwarded-for`.** Vercel sets these. On another host they could be
@@ -67,7 +68,7 @@ The cookie carries no session identifier, so the server has nothing to block. Op
 
 | Option | What it needs |
 |---|---|
-| Add a session ID and keep a blocked list in MongoDB | A database read on every admin request. The middleware runs on the Edge runtime, which cannot use Mongoose, so the check would live in the route and action guards. Needs testing against a real database |
+| Add a session ID and keep a blocked list in MongoDB | A database read on every admin request. The check would live in the route and action guards. Needs testing against a real database |
 | Add a session version to the signed payload | One stored number; ends all sessions, which secret rotation already does |
 | Firebase session cookies | Built-in revocation per user; part of the approved Firebase plan |
 
@@ -76,3 +77,16 @@ Recommendation: do not build a separate store now; take revocation from the Fire
 ## Tests
 
 `npm test` covers the limit rules, session expiry, secret rotation, invalid cookies and input validation.
+
+## Firebase mode (`AUTH_PROVIDER=firebase`, not yet live)
+
+- Email/password and Google sign-in. Only a verified account with `admins/{uid}` `active: true` and `role: admin`
+  gets a session. The sign-in must be less than 5 minutes old.
+- Session cookie: HttpOnly, Secure in production, SameSite=Strict, 8 hours. Every check verifies revocation and reads
+  the admin record again.
+- Logout revokes all of that user's sessions. This removes the copied-cookie limitation above.
+- The username and password login is refused in this mode.
+- Password guessing is throttled by Firebase. This site additionally limits session requests to 5 failures per address
+  in 15 minutes.
+- Firestore rules deny all browser access; the server uses the Admin SDK, which bypasses them.
+- Emulator addresses are refused unless the project ID starts with `demo-`.

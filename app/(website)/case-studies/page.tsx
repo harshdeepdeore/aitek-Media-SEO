@@ -2,8 +2,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Metadata } from 'next';
 import { ArrowRight, LayoutGrid } from 'lucide-react';
-import connectDB from '@/lib/db';
-import CaseStudy, { ICaseStudy } from '@/models/CaseStudy';
+import { data } from '@/lib/data';
+import type { ICaseStudy } from '@/models/CaseStudy';
 
 // --- FIX: FORCE DYNAMIC RENDERING ---
 // This ensures the page fetches fresh data on every visit
@@ -23,15 +23,8 @@ export const metadata: Metadata = {
 // --- DATA FETCHING ---
 async function getCaseStudies() {
   try {
-    await connectDB();
-
     // Fetch only published case studies, sorted by newest first
-    const caseStudies = await CaseStudy.find({ status: 'published' })
-      .sort({ publishedAt: -1, createdAt: -1 })
-      .select('title clientName industry coverImage excerpt slug results')
-      .lean();
-
-    return JSON.parse(JSON.stringify(caseStudies)) as ICaseStudy[];
+    return (await data().caseStudies.listPublished('newest')) as unknown as ICaseStudy[];
   } catch (error) {
     console.error('Could not fetch case studies during build/render:', error);
     return [];

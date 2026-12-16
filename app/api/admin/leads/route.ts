@@ -1,18 +1,18 @@
 import { NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import Lead from "@/models/Lead";
 import { requireAdminApi } from "@/lib/auth/guard";
+import { data } from "@/lib/data";
+import { logActivity } from "@/lib/data/audit";
+import { cursorOf, pageResponse } from "@/lib/data/respond";
 
-// --- GET: Fetch all leads ---
-export async function GET() {
+// --- GET: Fetch a page of leads ---
+export async function GET(req: Request) {
   const denied = await requireAdminApi();
   if (denied) return denied;
 
-  await connectDB();
   try {
-    const leads = await Lead.find({}).sort({ createdAt: -1 });
-    return NextResponse.json(leads);
+    return pageResponse(await data().leads.page(cursorOf(req)));
   } catch (error) {
+    console.error("Failed to fetch leads:", error);
     return NextResponse.json({ error: "Failed to fetch leads" }, { status: 500 });
   }
 }
@@ -22,16 +22,16 @@ export async function PATCH(req: Request) {
   const denied = await requireAdminApi();
   if (denied) return denied;
 
-  await connectDB();
   try {
     const { id, status } = await req.json();
-    const updatedLead = await Lead.findByIdAndUpdate(
-      id, 
-      { status }, 
-      { new: true }
-    );
+    if (typeof id !== "string" || !["new", "contacted", "closed"].includes(status)) {
+      return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    }
+    const updatedLead = await data().leads.setStatus(id, status);
+    if (updatedLead) await logActivity("update", "leads", id);
     return NextResponse.json(updatedLead);
   } catch (error) {
+    console.error("Failed to update lead:", error);
     return NextResponse.json({ error: "Failed to update lead" }, { status: 500 });
   }
 }
@@ -41,16 +41,14 @@ export async function DELETE(req: Request) {
   const denied = await requireAdminApi();
   if (denied) return denied;
 
-  await connectDB();
   try {
-    const { searchParams } = new URL(req.url);
-    const id = searchParams.get("id");
-    
+    const id = new URL(req.url).searchParams.get("id");
     if (!id) return NextResponse.json({ error: "ID required" }, { status: 400 });
 
-    await Lead.findByIdAndDelete(id);
+    if (await data().leads.delete(id)) await logActivity("delete", "leads", id);
     return NextResponse.json({ success: true });
   } catch (error) {
+    console.error("Failed to delete lead:", error);
     return NextResponse.json({ error: "Failed to delete lead" }, { status: 500 });
   }
 }

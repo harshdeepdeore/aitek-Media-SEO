@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import CaseStudy from "@/models/CaseStudy";
+import { data as store, DuplicateError } from "@/lib/data";
+import { logActivity } from "@/lib/data/audit";
+import { cursorOf, pageResponse } from "@/lib/data/respond";
 import { slugify } from "@/lib/slugify"; // Assuming this utility exists, otherwise use a helper function
 import { requireAdminApi } from "@/lib/auth/guard";
 import { SVG_URL_MESSAGE, isSvgUrl } from "@/lib/image-url";
@@ -11,7 +12,6 @@ export async function GET(req: Request) {
   const denied = await requireAdminApi();
   if (denied) return denied;
 
-  await connectDB();
   const { searchParams } = new URL(req.url);
   const id = searchParams.get("id");
 
@@ -19,7 +19,7 @@ export async function GET(req: Request) {
     if (id) {
       // 1. Fetch SINGLE document by ID (Returns Object)
       // We do NOT use .select() here because the Edit page needs all fields
-      const caseStudy = await CaseStudy.findById(id);
+      const caseStudy = await store().caseStudies.getById(id);
       
       if (!caseStudy) {
         return NextResponse.json({ error: "Case Study not found" }, { status: 404 });
@@ -27,13 +27,8 @@ export async function GET(req: Request) {
       
       return NextResponse.json(caseStudy);
     } else {
-      // 2. Fetch ALL documents (Returns Array)
-      // You can keep .select() here to optimize the list view payload
-      const caseStudies = await CaseStudy.find({})
-        .sort({ createdAt: -1 })
-        .select("title status featured clientName coverImage createdAt slug");
-        
-      return NextResponse.json(caseStudies);
+      // 2. Fetch a page of documents (Returns Array, list fields only)
+      return pageResponse(await store().caseStudies.page(cursorOf(req)));
     }
   } catch (error) {
     console.error("GET Error:", error);
@@ -46,8 +41,6 @@ export async function POST(req: Request) {
   const denied = await requireAdminApi();
   if (denied) return denied;
 
-  await connectDB();
-  
   try {
     const data = sanitizeFields(await req.json(), ["challenge", "solution", "content"]);
 
@@ -59,19 +52,23 @@ export async function POST(req: Request) {
     const slug = data.slug || slugify(data.title);
 
     // Check for duplicate slugs
-    const exists = await CaseStudy.findOne({ slug });
+    const exists = await store().caseStudies.getBySlug(slug);
     if (exists) {
       return NextResponse.json({ error: "A case study with this title already exists." }, { status: 400 });
     }
 
-    const caseStudy = await CaseStudy.create({
+    const caseStudy = await store().caseStudies.create({
       ...data,
       slug,
       publishedAt: data.status === "published" ? new Date() : null,
     });
 
+    await logActivity("create", "caseStudies", caseStudy._id);
     return NextResponse.json(caseStudy, { status: 201 });
   } catch (error: any) {
+    if (error instanceof DuplicateError) {
+      return NextResponse.json({ error: "A case study with this title already exists." }, { status: 400 });
+    }
     console.error("Create Error:", error);
     // Return specific validation message if available
     return NextResponse.json({ message: error.message || "Failed to create case study" }, { status: 400 });
@@ -83,7 +80,6 @@ export async function PUT(req: Request) {
   const denied = await requireAdminApi();
   if (denied) return denied;
 
-  await connectDB();
   const { searchParams } = new URL(req.url);
   const id = searchParams.get("id");
 
@@ -98,27 +94,27 @@ export async function PUT(req: Request) {
     // const slug = slugify(data.title); 
 
     if (isSvgUrl(data.coverImage)) {
-      const current = await CaseStudy.findById(id);
+      const current = await store().caseStudies.getById(id);
       if (current?.coverImage !== data.coverImage) {
         return NextResponse.json({ error: SVG_URL_MESSAGE, message: SVG_URL_MESSAGE }, { status: 400 });
       }
     }
 
-    const updatedCaseStudy = await CaseStudy.findByIdAndUpdate(
+    const updatedCaseStudy = await store().caseStudies.update(
       id,
       { 
         ...data, 
         updatedAt: new Date(),
         // If status changed to published, set publishedAt if not already set
         ...(data.status === 'published' ? { publishedAt: new Date() } : {}) 
-      },
-      { new: true, runValidators: true } // Return updated doc & run schema validation
+      }
     );
 
     if (!updatedCaseStudy) {
       return NextResponse.json({ error: "Case Study not found" }, { status: 404 });
     }
 
+    await logActivity("update", "caseStudies", id);
     return NextResponse.json(updatedCaseStudy);
   } catch (error: any) {
     console.error("Update Error:", error);
@@ -131,7 +127,6 @@ export async function DELETE(req: Request) {
   const denied = await requireAdminApi();
   if (denied) return denied;
 
-  await connectDB();
   const { searchParams } = new URL(req.url);
   const id = searchParams.get("id");
 
@@ -140,12 +135,13 @@ export async function DELETE(req: Request) {
   }
 
   try {
-    const deleted = await CaseStudy.findByIdAndDelete(id);
+    const deleted = await store().caseStudies.delete(id);
     
     if (!deleted) {
       return NextResponse.json({ error: "Case Study not found" }, { status: 404 });
     }
 
+    await logActivity("delete", "caseStudies", id);
     return NextResponse.json({ success: true, message: "Case Study deleted successfully" });
   } catch (error: any) {
     console.error("Delete Error:", error);

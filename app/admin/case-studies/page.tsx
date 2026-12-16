@@ -1,7 +1,8 @@
 "use client";
 
 import { adminFetch } from "@/lib/auth/admin-fetch";
-import useSWR, { mutate } from "swr";
+import LoadMore from "@/components/admin/LoadMore";
+import { useAdminList } from "@/lib/auth/use-admin-list";
 import Link from "next/link";
 import Image from "next/image";
 import { 
@@ -16,17 +17,12 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-const fetcher = (url: string) =>
-  adminFetch(url).then((r) => {
-    if (!r.ok) throw new Error("Failed to fetch case studies");
-    return r.json();
-  });
-
 export default function AdminCaseStudies() {
-  const { data, error, isLoading } = useSWR("/api/admin/case-studies", fetcher);
+  const { items: data, cursor, loading: isLoading, loadingMore, reload, loadMore } =
+    useAdminList<any>("/api/admin/case-studies");
   const [search, setSearch] = useState("");
 
-  const filteredData = data?.filter((cs: any) => 
+  const filteredData = data.filter((cs: any) => 
     cs.title.toLowerCase().includes(search.toLowerCase()) ||
     cs.clientName.toLowerCase().includes(search.toLowerCase())
   );
@@ -35,7 +31,7 @@ export default function AdminCaseStudies() {
     if (!confirm("Are you sure you want to delete this case study?")) return;
     
     await adminFetch(`/api/admin/case-studies?id=${id}`, { method: "DELETE" });
-    mutate("/api/admin/case-studies"); // Refresh list
+    reload(); // Refresh list
   };
 
   return (
@@ -156,6 +152,7 @@ export default function AdminCaseStudies() {
             )}
           </div>
         )}
+        <LoadMore cursor={cursor} onClick={loadMore} loading={loadingMore} />
       </div>
     </div>
   );

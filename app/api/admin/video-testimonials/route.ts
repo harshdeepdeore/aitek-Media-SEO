@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import VideoTestimonial from "@/models/VideoTestimonial";
+import { data as store } from "@/lib/data";
+import { logActivity } from "@/lib/data/audit";
+import { cursorOf, pageResponse } from "@/lib/data/respond";
 import { requireAdminApi } from "@/lib/auth/guard";
 
 // Helper to extract YouTube Video ID (handles regular and Shorts)
@@ -10,16 +11,14 @@ const extractYTId = (url: string) => {
   return match ? match[1] : null;
 };
 
-export async function GET() {
+export async function GET(req: Request) {
   const denied = await requireAdminApi();
   if (denied) return denied;
 
   try {
-    await connectDB();
-    // .lean() strips heavy Mongoose wrappers, making it 5x faster
-    const videos = await VideoTestimonial.find().sort({ order: 1, createdAt: -1 }).lean();
-    return NextResponse.json(videos);
+    return pageResponse(await store().videos.page(cursorOf(req)));
   } catch (error) {
+    console.error("Failed to fetch videos:", error);
     return NextResponse.json([]);
   }
 }
@@ -28,14 +27,14 @@ export async function POST(req: Request) {
   const denied = await requireAdminApi();
   if (denied) return denied;
 
-  await connectDB();
   try {
     const data = await req.json();
     const videoId = extractYTId(data.youtubeUrl);
     
     if (!videoId) return NextResponse.json({ error: "Invalid YouTube URL" }, { status: 400 });
 
-    const newVideo = await VideoTestimonial.create({ ...data, videoId });
+    const newVideo = await store().videos.create({ ...data, videoId });
+    await logActivity("create", "videoTestimonials", newVideo._id);
     return NextResponse.json(newVideo, { status: 201 });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 400 });

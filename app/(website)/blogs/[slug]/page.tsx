@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image'; // Use Next.js Image for optimization
-import connectDB from '@/lib/db';
-import Blog from '@/models/Blog';
+import { data } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import { ChevronLeft, Clock, Calendar, Share2, Facebook, Twitter, Linkedin } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -31,16 +30,7 @@ const formatDate = (dateString: string) => {
 
 async function getBlog(slug: string) {
   try {
-    await connectDB();
-    const blog = await Blog.findOne({ slug }).lean();
-    if (!blog) return null;
-
-    return {
-      ...blog,
-      _id: blog._id.toString(),
-      createdAt: blog.createdAt.toISOString(),
-      updatedAt: blog.updatedAt.toISOString(),
-    };
+    return await data().blogs.getBySlug(slug);
   } catch (error) {
     console.warn("Could not fetch blog by slug:", error);
     return null;

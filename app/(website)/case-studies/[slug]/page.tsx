@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { ArrowRight, MessageSquareQuote } from 'lucide-react';
-import CaseStudy, { ICaseStudy } from '@/models/CaseStudy';
-import connectDB from '@/lib/db';
+import { data } from '@/lib/data';
+import type { ICaseStudy } from '@/models/CaseStudy';
 import { sanitizeRichText } from '@/lib/sanitize';
 
 // --- TYPES ---
@@ -16,15 +16,7 @@ type Props = {
 // --- DIRECT DB FETCHING (No API Call) ---
 async function getCaseStudy(slug: string): Promise<ICaseStudy | null> {
   try {
-    await connectDB(); // Connect directly
-
-    // Query DB directly
-    const caseStudy = await CaseStudy.findOne({ slug, status: 'published' }).lean();
-
-    if (!caseStudy) return null;
-
-    // Convert MongoDB object to plain JSON (fixes ID serialization issues)
-    return JSON.parse(JSON.stringify(caseStudy));
+    return (await data().caseStudies.getPublished(slug)) as unknown as ICaseStudy | null;
   } catch (error) {
     console.warn("Could not fetch case study by slug:", error);
     return null;

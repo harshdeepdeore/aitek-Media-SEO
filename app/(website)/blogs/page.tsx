@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
-import connectDB from '@/lib/db';
-import Blog from '@/models/Blog';
+import { data } from '@/lib/data';
 
 export const metadata: Metadata = {
   title: {
@@ -18,17 +17,7 @@ export const metadata: Metadata = {
 // Fetch data directly in Server Component
 async function getBlogs() {
   try {
-    await connectDB();
-    // Using .lean() for better performance as we just need plain JSON objects
-    const blogs = await Blog.find({}).sort({ createdAt: -1 }).lean();
-    
-    // Serialize Mongo ID and dates for Next.js to be happy
-    return blogs.map((blog) => ({
-      ...blog,
-      _id: blog._id.toString(),
-      createdAt: blog.createdAt.toISOString(),
-      updatedAt: blog.updatedAt.toISOString(),
-    }));
+    return await data().blogs.list();
   } catch (error) {
     console.warn("Could not fetch blogs during build/render:", error);
     return [];

@@ -1,17 +1,15 @@
 "use server";
 
-import connectDB from "@/lib/db";
-import { Campaign } from "@/models/Campaign";
+import { data } from "@/lib/data";
+import { logActivity } from "@/lib/data/audit";
 import { revalidatePath } from "next/cache";
 import { isAdmin } from "@/lib/auth/guard";
 
 export async function createCampaign(formData: FormData) {
   if (!(await isAdmin())) return { success: false };
 
-  await connectDB();
-
   try {
-    await Campaign.create({
+    const id = await data().campaigns.create({
       name: formData.get("name"),
       metric: formData.get("metric"), // e.g. "CTR 4.5%"
       lift: formData.get("lift"),     // e.g. "+12%"
@@ -19,6 +17,7 @@ export async function createCampaign(formData: FormData) {
       active: true,
     });
 
+    await logActivity("create", "campaigns", id);
     revalidatePath("/admin");
     return { success: true };
   } catch (error) {

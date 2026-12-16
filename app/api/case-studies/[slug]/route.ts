@@ -1,21 +1,15 @@
 import { NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import CaseStudy from "@/models/CaseStudy";
+import { data } from "@/lib/data";
 
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ slug: string }> }
 ) {
-  await connectDB();
-
   // In Next.js 15, params is a Promise
   const { slug } = await params;
 
   try {
-    const caseStudy = await CaseStudy.findOne({
-      slug: slug,
-      status: "published",
-    });
+    const caseStudy = await data().caseStudies.getPublished(slug);
 
     if (!caseStudy) {
       return NextResponse.json({ error: "Case Study not found" }, { status: 404 });
@@ -23,6 +17,7 @@ export async function GET(
 
     return NextResponse.json(caseStudy);
   } catch (error) {
+    console.error("Failed to fetch case study:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }

@@ -1,7 +1,9 @@
 "use client";
 
 import { adminFetch } from "@/lib/auth/admin-fetch";
-import { useEffect, useState } from "react";
+import LoadMore from "@/components/admin/LoadMore";
+import { useAdminList } from "@/lib/auth/use-admin-list";
+import { useState } from "react";
 import { 
   CheckCircle, 
   Clock, 
@@ -25,28 +27,9 @@ interface Lead {
 }
 
 export default function AdminLeadsPage() {
-  const [leads, setLeads] = useState<Lead[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { items: leads, setItems: setLeads, cursor, loading, loadingMore, reload: fetchLeads, loadMore } =
+    useAdminList<Lead>("/api/admin/leads");
   const [search, setSearch] = useState("");
-
-  // --- FETCH DATA ---
-  const fetchLeads = async () => {
-    try {
-      const res = await adminFetch("/api/admin/leads");
-      if (res.ok) {
-        const data = await res.json();
-        setLeads(data);
-      }
-    } catch (error) {
-      console.error("Failed to load leads", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchLeads();
-  }, []);
 
   // --- ACTIONS ---
   const handleStatusUpdate = async (id: string, newStatus: string) => {
@@ -217,6 +200,7 @@ export default function AdminLeadsPage() {
           </div>
         </div>
       )}
+      <LoadMore cursor={cursor} onClick={loadMore} loading={loadingMore} />
     </div>
   );
 }

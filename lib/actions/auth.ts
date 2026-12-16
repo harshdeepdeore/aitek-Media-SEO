@@ -4,8 +4,11 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { SESSION_COOKIE, SESSION_TTL_SECONDS, createSessionToken } from "@/lib/auth/session";
+import { revokeFirebaseSession } from "@/lib/auth/firebase-session";
+import { authProvider } from "@/lib/config";
+import { logActivity } from "@/lib/data/audit";
 import { clientKey } from "@/lib/security/client-key";
-import { mongoLimitStore } from "@/lib/security/mongo-limit-store";
+import { limitStore } from "@/lib/security/limit-store";
 import { guardLogin } from "@/lib/security/rate-limit";
 
 const COOKIE_OPTIONS = {
@@ -23,6 +26,9 @@ function matches(input: unknown, expected: string) {
 }
 
 export async function loginAction(formData: FormData) {
+  // The username and password are switched off once Firebase sign-in is selected.
+  if (authProvider() !== "password") return { error: "Invalid credentials" };
+
   const username = formData.get("username");
   const password = formData.get("password");
   const adminUser = process.env.ADMIN_USER;
@@ -32,7 +38,7 @@ export async function loginAction(formData: FormData) {
 
   // Check against env variables, within the failed-attempt limits. Both values are always
   // compared and share one message, so neither is revealed as the wrong one.
-  const outcome = await guardLogin(mongoLimitStore, clientKey(await headers()), () => {
+  const outcome = await guardLogin(limitStore(), clientKey(await headers()), () => {
     const userMatches = matches(username, adminUser);
     const passwordMatches = matches(password, adminPass);
     return userMatches && passwordMatches;
@@ -59,10 +65,15 @@ export async function loginAction(formData: FormData) {
   redirect("/admin");
 }
 
-// Removes the cookie from this browser. A copy of the token made elsewhere stays valid until
-// it expires; rotating ADMIN_SESSION_SECRET ends every session at once.
+// Removes the cookie from this browser. With Firebase sign-in it also revokes the user's
+// sessions. With the password system a copied token stays valid until it expires; rotating
+// ADMIN_SESSION_SECRET ends every session at once.
 export async function logoutAction() {
   const cookieStore = await cookies();
+  if (authProvider() === "firebase") {
+    const admin = await revokeFirebaseSession(cookieStore.get(SESSION_COOKIE)?.value);
+    if (admin) await logActivity("logout", "admins", admin.uid, admin);
+  }
   cookieStore.set(SESSION_COOKIE, "", { ...COOKIE_OPTIONS, maxAge: 0 });
   redirect("/admin/login");
 }

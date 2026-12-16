@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import LoadMore from "@/components/admin/LoadMore";
+import { useAdminList } from "@/lib/auth/use-admin-list";
+import { useState } from 'react';
 import Link from 'next/link';
 import { 
   Plus, 
@@ -25,28 +27,9 @@ interface Blog {
 }
 
 export default function AdminBlogsPage() {
-  const [blogs, setBlogs] = useState<Blog[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { items: blogs, setItems: setBlogs, cursor, loading, loadingMore, loadMore } = useAdminList<Blog>('/api/blogs');
   const [searchTerm, setSearchTerm] = useState('');
   const [deletingId, setDeletingId] = useState<string | null>(null);
-
-  // Fetch blogs on load
-  useEffect(() => {
-    const fetchBlogs = async () => {
-      try {
-        const res = await fetch('/api/blogs');
-        if (!res.ok) throw new Error('Failed to fetch');
-        const data = await res.json();
-        setBlogs(data);
-      } catch (error) {
-        console.error('Error fetching blogs:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchBlogs();
-  }, []);
 
   // Handle Delete
   const handleDelete = async (id: string) => {
@@ -241,6 +224,7 @@ export default function AdminBlogsPage() {
             </div>
           </div>
         )}
+        <LoadMore cursor={cursor} onClick={loadMore} loading={loadingMore} />
       </main>
     </div>
   );

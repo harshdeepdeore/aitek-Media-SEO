@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
+import { checkSession } from "@/lib/auth/check";
+import { SESSION_COOKIE } from "@/lib/auth/session";
 
 // First line of defence. Route handlers and server actions check the session again themselves.
 export async function middleware(request: NextRequest) {
@@ -11,20 +12,24 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const token = request.cookies.get(SESSION_COOKIE)?.value;
+  const session = await checkSession(request.cookies.get(SESSION_COOKIE)?.value);
 
-  if (await verifySessionToken(token)) {
+  if (typeof session !== "string") {
     return NextResponse.next();
   }
 
   // APIs get a status code; pages get sent to the login screen
   if (pathname.startsWith("/api/")) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return session === "forbidden"
+      ? NextResponse.json({ error: "Forbidden" }, { status: 403 })
+      : NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   return NextResponse.redirect(new URL("/admin/login", request.url));
 }
 
 export const config = {
+  // Node.js runtime: the Firebase Admin SDK does not run on the Edge runtime.
+  runtime: "nodejs",
   matcher: ["/admin/:path*", "/api/admin/:path*", "/api/blogs/:path*"],
 };

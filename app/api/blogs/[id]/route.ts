@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import connectDB from '@/lib/db';
-import Blog from '@/models/Blog';
+import { data, ValidationError } from "@/lib/data";
+import { logActivity } from "@/lib/data/audit";
 import { requireAdminApi } from "@/lib/auth/guard";
 import { sanitizeFields } from "@/lib/sanitize";
 
@@ -13,12 +13,11 @@ export async function PUT(
   if (denied) return denied;
 
   try {
-    await connectDB();
     const { id } = await params;
     const body = sanitizeFields(await req.json(), ["content"]);
 
     // 1. Check if blog exists first
-    const existingBlog = await Blog.findById(id);
+    const existingBlog = await data().blogs.getById(id);
     if (!existingBlog) {
       return NextResponse.json(
         { error: 'Blog not found' },
@@ -41,18 +40,13 @@ export async function PUT(
     // 3. Update the Blog
     // Note: We generally do NOT auto-update the slug when the title changes 
     // to prevent breaking existing SEO links.
-    const updatedBlog = await Blog.findByIdAndUpdate(
-      id,
-      {
-        ...body,
-        keywords: keywordsArray,
-      },
-      { new: true } // Return the updated document
-    );
+    const updatedBlog = await data().blogs.update(id, { ...body, keywords: keywordsArray });
+    await logActivity("update", "blogs", id);
 
     return NextResponse.json(updatedBlog, { status: 200 });
 
   } catch (error) {
+    if (error instanceof ValidationError) return NextResponse.json({ error: error.message }, { status: 400 });
     console.error("Error updating blog:", error);
     return NextResponse.json(
       { error: 'Internal Server Error' },
@@ -70,10 +64,9 @@ export async function DELETE(
   if (denied) return denied;
 
   try {
-    await connectDB();
     const { id } = await params;
 
-    const deletedBlog = await Blog.findByIdAndDelete(id);
+    const deletedBlog = await data().blogs.delete(id);
 
     if (!deletedBlog) {
       return NextResponse.json(
@@ -81,6 +74,8 @@ export async function DELETE(
         { status: 404 }
       );
     }
+
+    await logActivity("delete", "blogs", id);
 
     return NextResponse.json(
       { message: 'Blog deleted successfully' },
@@ -105,10 +100,9 @@ export async function GET(
   if (denied) return denied;
 
   try {
-    await connectDB();
     const { id } = await params; 
 
-    const blog = await Blog.findById(id);
+    const blog = await data().blogs.getById(id);
 
     if (!blog) {
       return NextResponse.json({ error: 'Blog not found' }, { status: 404 });

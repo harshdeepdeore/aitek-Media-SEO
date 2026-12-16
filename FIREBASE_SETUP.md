@@ -25,17 +25,40 @@ Project `aitek-media-website` ("Aitek Media website"). Do these in the [Firebase
 4. **Email verification matters.** If an email-and-password account is unverified and the same Google address signs in, Firebase can remove the password sign-in. The setup script will report whether the address is verified and, if you agree, mark it verified.
 
 ## 4. Administrator authorization
-Put the administrator address in `.env.local` as `ADMIN_BOOTSTRAP_EMAIL`. A one-time script (to be written) finds that existing account and creates `admins/{uid}`. It creates no users.
+In **Authentication** → **Sign-in method**, enable **Email/Password** and **Google**.
+Put the administrator address in `.env.local` as `ADMIN_BOOTSTRAP_EMAIL`, then run:
+```
+npm run admin:create
+```
+It authorises that existing account and creates no users. If it reports the address is unverified and the address is
+yours, run `npm run admin:create -- --verify-email`.
 
 ## 5. Firestore rules and indexes
-These will be provided as `firestore.rules` and `firestore.indexes.json` for you to publish after review. Until then, leave the database in production mode (locked).
+Review `firestore.rules` and `firestore.indexes.json`, then publish them. This **replaces** the project's current
+Firestore rules.
+```
+npx firebase login
+npx firebase deploy --only firestore --project aitek-media-website
+```
 
-## Local development
+## 6. Copy the data
+`MONGODB_URI` must be in `.env.local`. MongoDB is only read.
+```
+npm run migrate
+npm run migrate -- --apply
+```
+The first command is a dry run. Check its counts before the second. Run it again just before switching.
+
+## 7. Switch over
+Set `AUTH_PROVIDER=firebase` and `DATA_BACKEND=firestore`, first locally, then on a Vercel preview, then production.
+To go back, remove both. Anything saved in Firestore in the meantime is not copied back to MongoDB.
+
+## Local development with the emulators
+Needs Java. No real project is used.
 ```
 npm install
-npm run dev
+npm run test:emulator
 ```
-Emulator instructions will be added with the implementation.
 
 ## Node.js version
 The project now needs **Node.js 22.12 or later** (`sanitize-html`; the current `firebase-admin` needs 22). Check

@@ -7,7 +7,10 @@
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test \"tests/*.test.mjs\""
+    "test": "node --test \"tests/*.test.mjs\"",
+    "test:emulator": "firebase emulators:exec --project demo-aitek --only auth,firestore \"node --import ./scripts/register-ts.mjs --import ./tests/emulator/setup.mjs --test --test-concurrency=1 \\\"tests/emulator/*.test.mjs\\\"\"",
+    "admin:create": "node --env-file=.env.local --import ./scripts/register-ts.mjs scripts/create-admin.ts",
+    "migrate": "node --env-file=.env.local --import ./scripts/register-ts.mjs scripts/migrate-to-firestore.ts"
   },
   "dependencies": {
     "@calcom/embed-react": "^1.5.3",
@@ -21,6 +24,8 @@
     "@tiptap/react": "^3.30.5",
     "@tiptap/starter-kit": "^3.30.5",
     "date-fns": "^4.1.0",
+    "firebase": "^13.5.1",
+    "firebase-admin": "^14.7.0",
     "framer-motion": "^12.29.2",
     "lucide-react": "^0.563.0",
     "mongoose": "^9.13.4",
@@ -31,6 +36,7 @@
     "react-dom": "19.1.0",
     "react-hook-form": "^7.71.1",
     "sanitize-html": "^2.18.2",
+    "server-only": "^0.0.1",
     "swr": "^2.4.0"
   },
   "devDependencies": {
@@ -43,6 +49,7 @@
     "@types/sanitize-html": "^2.16.2",
     "eslint": "^9",
     "eslint-config-next": "15.5.7",
+    "firebase-tools": "^15.40.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   },

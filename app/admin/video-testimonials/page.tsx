@@ -1,22 +1,16 @@
 "use client";
 
 import { adminFetch } from "@/lib/auth/admin-fetch";
-import { useState, useEffect } from "react";
+import LoadMore from "@/components/admin/LoadMore";
+import { useAdminList } from "@/lib/auth/use-admin-list";
+import { useState } from "react";
 import { Loader2, Plus, Trash2, Video } from "lucide-react";
 
 export default function AdminVideoTestimonials() {
-  const [videos, setVideos] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { items: videos, cursor, loading, loadingMore, reload: fetchVideos, loadMore } =
+    useAdminList<any>("/api/admin/video-testimonials");
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({ clientName: "", companyName: "", shortDescription: "", youtubeUrl: "", order: 0 });
-
-  const fetchVideos = async () => {
-    const res = await adminFetch("/api/admin/video-testimonials");
-    if (res.ok) setVideos(await res.json());
-    setLoading(false);
-  };
-
-  useEffect(() => { fetchVideos(); }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,6 +76,7 @@ export default function AdminVideoTestimonials() {
           ))}
         </div>
       )}
+      <LoadMore cursor={cursor} onClick={loadMore} loading={loadingMore} />
     </div>
   );
 }

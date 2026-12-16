@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import Lead from "@/models/Lead"; // Ensure you have the Lead model from previous steps
+import { data } from "@/lib/data";
 import { sendLeadEmail } from "@/lib/mail";
 import { clientKey } from "@/lib/security/client-key";
 import { readEnquiry } from "@/lib/security/enquiry-input";
-import { mongoLimitStore } from "@/lib/security/mongo-limit-store";
+import { limitStore } from "@/lib/security/limit-store";
 import { allowEnquiry } from "@/lib/security/rate-limit";
 
 export async function POST(req: Request) {
@@ -14,7 +13,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: enquiry.error }, { status: enquiry.status });
   }
 
-  const limit = await allowEnquiry(mongoLimitStore, clientKey(req.headers));
+  const limit = await allowEnquiry(limitStore(), clientKey(req.headers));
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many messages. Please try again later, or email or call us." },
@@ -22,29 +21,34 @@ export async function POST(req: Request) {
     );
   }
 
-  await connectDB();
-
   try {
     const { name, email, subject, message } = enquiry.data;
 
     // 2. Save to Database (Optional but recommended)
-    // If you haven't set up the Lead model yet, you can comment this block out.
+    let leadId: string | null = null;
     try {
-        await Lead.create({ name, email, subject, message, status: "new" });
+      leadId = await data().leads.create({ name, email, subject, message, status: "new", source: "contact_form" });
     } catch (dbError) {
-        console.error("Database save failed:", dbError);
-        // We continue execution even if DB fails, to ensure email still tries to send
+      console.error("Database save failed:", dbError);
+      // We continue execution even if DB fails, to ensure email still tries to send
     }
 
     // 3. Send Email
     const emailResult = await sendLeadEmail({ name, email, subject, message });
+
+    if (leadId) {
+      await data()
+        .leads.setEmailStatus(leadId, emailResult.success ? "sent" : "failed")
+        .catch((error) => console.error("Email status not saved:", error));
+    }
 
     if (!emailResult.success) {
       return NextResponse.json({ error: "Failed to send email" }, { status: 500 });
     }
 
     return NextResponse.json({ success: true, message: "Message sent successfully!" });
-  } catch (error: any) {
+  } catch (error) {
+    console.error("Contact request failed:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }

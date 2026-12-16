@@ -1,7 +1,7 @@
 # Firebase Migration Report
 
-**Status (13 December 2026): Phase 1 audit and design complete. Nothing is implemented yet.**
-No Firebase packages are installed, no application code has changed and nothing has been tested against Firebase.
+**Status (16 December 2026): implemented and tested on the Firebase emulators. Not connected to the real project.**
+The MongoDB database and username/password login remain the defaults. Sections 1–5 below are the original audit.
 
 ## 1. Project baseline
 
@@ -77,10 +77,31 @@ Commits that must be preserved: `f7dbb08` (admin session security), `93156e0` (u
 | 6 | A logout button must be added to the admin sidebar. Acceptable? | Yes |
 | 7 | May I install `firebase` and `firebase-admin`, plus `firebase-tools` as a development tool for the emulators (it downloads emulator files and needs Java; Java 24 is installed)? | Yes |
 
-## 6. Testing results
+## 6. Testing results (16 December 2026)
 
-Nothing has been tested for Firebase. This section will record each test and whether it ran against the emulator or the real project.
+| Check | Ran against | Result |
+|---|---|---|
+| `npm test` | No external service | 41 passed |
+| `npm run test:emulator` (sign-in, rules, data layer, rate limit, migration) | Auth and Firestore emulators | 14 passed |
+| Built app over HTTP (access control, CRUD, contact form, activity log) | Emulators | 42 passed |
+| Browser: email sign-in, "Load more", logout | Emulators | Passed |
+| Default settings: rate limits and TTL index | Local MongoDB 6.0.26 | 12 passed |
+| Default settings: committed `24be003` and new code given the same requests | Local MongoDB 6.0.26 | 42 of 43 identical; the other is the unordered order of dashboard pipeline entries |
+| Default settings: sign-in lockout, contact limit, pagination | Local MongoDB 6.0.26 | 12 passed |
+| Migration: dry run, apply, apply again | Local MongoDB 6.0.26 into the emulator | No duplicates, MongoDB unchanged, a deliberately invalid record reported |
+| `npx tsc --noEmit`, `npm run build` | Both default and Firebase settings build | Passed |
+
+**Not tested:** the real Firebase project; the Google popup in a browser (the Google account refusal was tested through
+the Auth emulator); the hosted MongoDB database and its real records; SMTP delivery; a real Cloudinary upload;
+a Vercel deployment. The emulator does not check that indexes exist.
 
 ## 7. Remaining limitations
 
-To be completed after implementation.
+- Lead search and the other admin searches cover only the records loaded so far (25 per page).
+- The schema's submission ID (no duplicate enquiry on resubmit) is not implemented; it needs a contact form change.
+- Migrated leads get `emailStatus: pending` and `source: contact_form`, because MongoDB did not record either.
+- The migration never updates or deletes. Records edited in MongoDB after copying are reported as `DIFFERENT`;
+  records deleted there stay in Firestore.
+- Video testimonials and campaigns have no slug, so their MongoDB ID becomes the Firestore ID.
+- Public blog pages are built in advance, as before, so changes may need a new deployment to appear in the list.
+- `services`, `pricing_packages`, `contacts`, `clients`, `site_settings` are not created (see the schema).
