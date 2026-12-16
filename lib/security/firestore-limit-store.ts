@@ -1,5 +1,5 @@
-// Rate limit counters in Firestore (rateLimits/{hashedKey}). A TTL policy on expiresAt
-// removes old counters (see firestore.indexes.json).
+// Rate limit counters in Firestore (rateLimits/{hashedKey}). An optional TTL policy on
+// expiresAt removes old counters (see firestore.ttl.json); expired ones are ignored either way.
 import "server-only";
 import { createHash } from "node:crypto";
 import { adminDb } from "@/lib/firebase/admin";

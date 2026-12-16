@@ -38,12 +38,23 @@ yours, run `npm run admin:create -- --verify-email`.
 
 ## 5. Firestore rules and indexes
 Review `firestore.rules` and `firestore.indexes.json`, then publish them. This **replaces** the project's current
-Firestore rules. The indexes file also sets an expiry (TTL) policy for `rateLimits`; this has not been tried against
-the real project and may require billing to be enabled.
+Firestore rules. The indexes file holds five composite indexes and no expiry (TTL) policy; that is kept separately
+below because it needs billing.
 ```
 npx firebase login
-npx firebase deploy --only firestore --project aitek-media-website
+npx firebase deploy --only firestore:rules,firestore:indexes --project aitek-media-website
 ```
+
+### Optional: automatic cleanup of rate limit counters
+Not needed for the site to work: the code ignores expired counters, they just accumulate. Deleting them
+automatically uses a Firestore TTL policy on `rateLimits.expiresAt` (recorded in `firestore.ttl.json`). Google
+lists TTL deletes as a billed feature with no free allowance, so enable billing on the project first (Firebase
+console → Usage and billing). Then either use **Firestore Database → Indexes → Time-to-live** in the console, or
+(needs the `gcloud` CLI):
+```
+gcloud firestore fields ttls update expiresAt --collection-group=rateLimits --enable-ttl --project=aitek-media-website
+```
+This has not been run against the real project.
 
 ## 6. Copy the data
 `MONGODB_URI` must be in `.env.local`. MongoDB is only read.

@@ -1,0 +1,10 @@
+{
+  "_comment": "NOT read by the Firebase CLI and NOT deployed with firebase.json. Records the TTL policy to enable later (needs billing on the project). See FIREBASE_SETUP.md, 'Optional: automatic cleanup of rate limit counters'.",
+  "ttlPolicies": [
+    {
+      "collectionGroup": "rateLimits",
+      "fieldPath": "expiresAt",
+      "ttl": true
+    }
+  ]
+}

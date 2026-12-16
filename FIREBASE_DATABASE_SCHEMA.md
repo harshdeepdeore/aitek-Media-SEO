@@ -73,7 +73,7 @@ The admin screens have no field for editing a slug, so using it as the ID guaran
 `actorUid`, `actorEmail`, `action` (`create`, `update`, `delete`, `login`, `logout`), `collection`, `documentId`, `at`. No record contents or customer details.
 
 ### `rateLimits/{hashedKey}`
-`count`, `windowStart`, `expiresAt`. A Firestore TTL policy on `expiresAt` removes old entries. The key is a hash, so no raw IP address is stored.
+`count`, `windowStart`, `expiresAt`. An optional Firestore TTL policy on `expiresAt` (see `FIREBASE_SETUP.md`; needs billing, not deployed by default) removes old entries; without it they stay but are ignored. The key is a hash, so no raw IP address is stored.
 
 ## Not created
 
